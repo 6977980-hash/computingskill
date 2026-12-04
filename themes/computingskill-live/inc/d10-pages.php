@@ -234,7 +234,7 @@ function cs_can_i_run_shortcode() {
 		__( 'How do I know if my PC can run a game?', 'computingskill' ) => __( 'Compare your CPU, graphics card and RAM with the game’s published minimum and recommended specs, or pick your parts in the checker above. It estimates the highest settings each game reaches at your target frame rate, which tells you more than a pass/fail check.', 'computingskill' ),
 		__( 'What if my CPU or graphics card is not listed?', 'computingskill' ) => __( 'Choose “Other / not listed” and then the listed part that reviews place closest to yours in performance. The estimate then uses that part’s data.', 'computingskill' ),
 		__( 'Is meeting the minimum requirements enough?', 'computingskill' ) => __( 'Meeting the minimum means the publisher says the game should start and run. Most publishers do not say what resolution or frame rate the minimum or recommended specs aim for; where one does, the game’s own page shows it. The FPS column in the checker above is our own estimate, not a publisher figure, so use it to see which settings your parts are likely to reach.', 'computingskill' ),
-		__( 'Does RAM affect whether I can run a game?', 'computingskill' ) => __( 'Below the publisher’s minimum, a game may stutter badly or refuse to start. Between minimum and recommended it usually runs but can stutter in busy scenes. Our RAM Calculator suggests a kit size for gaming.', 'computingskill' ),
+		__( 'Does RAM affect whether I can run a game?', 'computingskill' ) => __( 'Yes, it is one of the three parts the checker compares. Below the publisher’s minimum a game may refuse to start or run poorly. The minimum and recommended RAM figures are the publisher’s own; we have not measured how each game behaves between them. Our RAM Calculator suggests a kit size for gaming.', 'computingskill' ),
 	) );
 	return $html;
 }
@@ -372,7 +372,7 @@ function cs_d10_low_gpu_html() {
 	$html .= '<li>' . esc_html__( 'Stutter in the first minutes of a new game or after a driver update is often shader compilation; it usually settles once the shaders are built.', 'computingskill' ) . '</li>';
 	$html .= '<li>' . sprintf( esc_html__( 'Stutter that gets worse at higher texture settings points to running out of VRAM; lower texture quality first. Our %s shows how much a resolution needs.', 'computingskill' ), $link( 'gpu-vram-calculator', __( 'GPU VRAM Calculator', 'computingskill' ) ) ) . '</li>';
 	$html .= '<li>' . sprintf( esc_html__( 'Drops when lots happens on screen (crowds, explosions, big battles) are usually the CPU. Drops after long sessions point to heat.', 'computingskill' ) ) . '</li>';
-	$html .= '<li>' . sprintf( esc_html__( 'Too little RAM causes stutter when the game streams new areas; check our %s.', 'computingskill' ), $link( 'ram-calculator', __( 'RAM Calculator', 'computingskill' ) ) ) . '</li></ul>';
+	$html .= '<li>' . sprintf( esc_html__( 'Running out of RAM can cause stutter when a game loads new areas. Check memory use in Task Manager while you play, and see our %s.', 'computingskill' ), $link( 'ram-calculator', __( 'RAM Calculator', 'computingskill' ) ) ) . '</li></ul>';
 
 	$html .= '<p>' . sprintf(
 		/* translators: 1-3: links */

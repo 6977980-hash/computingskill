@@ -271,6 +271,10 @@ function cs_title_overrides() {
 		'cpu-tier-list'             => __( 'CPU Tier List 2026: Best Gaming Processors Ranked', 'computingskill' ),
 		// GTA 6 (inc/gta6-page.php): answers the search in the title.
 		'gta-6-system-requirements' => __( 'GTA 6 PC System Requirements: Not Released Yet', 'computingskill' ),
+		// Batch 2 (Dec 2026): were "{Name} - Computing Skill". Hypothesis titles
+		// (not enough GSC data after the Nov core update); recheck in GSC.
+		'fps-calculator'            => __( 'FPS Calculator: Estimate FPS for Your CPU, GPU & Resolution', 'computingskill' ),
+		'pc-upgrade-calculator'     => __( 'PC Upgrade Calculator: Which Part to Upgrade First', 'computingskill' ),
 		// E3 (SEO-03): the post title is 61 characters.
 		'dlss-fsr-frame-generation-explained' => __( 'DLSS vs FSR vs XeSS: Upscaling & Frame Generation Explained', 'computingskill' ),
 		// K1 (GSC, 20 Oct 2026): calculators already ranking 10-20 had
