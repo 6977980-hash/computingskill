@@ -1915,12 +1915,15 @@
 			if ( count.below ) {
 				headline += 'Your PC is <strong>below the minimum specs of ' + count.below + ' of ' + keys.length + ' games</strong> (' + escapeHtml( belowNames.join( ', ' ) ) + '). ';
 			}
-			headline += ( count.below ? 'It' : 'Your PC' ) + ' meets the ' + ( count.below ? '' : '<strong>' ) + 'recommended specs of ' + count.rec + ' of ' + keys.length + ' games' + ( count.below ? '' : '</strong>' ) + ( count.min ? ' and the minimum of ' + count.min + ' more' : '' ) + '. ';
+			headline += ( count.below ? 'It' : 'Your PC' ) + ' meets the ' + ( count.below ? '' : '<strong>' ) + 'recommended CPU, GPU and RAM specs of ' + count.rec + ' of ' + keys.length + ' games' + ( count.below ? '' : '</strong>' ) + ( count.min ? ' and the minimum of ' + count.min + ' more' : '' ) + '. ';
 			headline += ( count.below ? 'Of the rest, ' : '' ) + playable + ' of ' + estimated + ' games we estimate reach ' + target + '+ FPS at ' + RES_LABELS[ v.resolution ] + ' at some preset.';
 			html += '<p class="cs-result-headline">' + headline + '</p>';
+			// Batch 1 (Dec 2026): the verdict only compares CPU, GPU and RAM
+			// (cirLevel), so say what it does not check.
+			html += '<p class="cs-cir-scope"><strong>Checked:</strong> your CPU, graphics card and RAM against each publisher’s minimum and recommended specs. <strong>Not checked:</strong> Windows version, SSD or hard drive, and free storage space. Each game’s page lists those, and some games need an SSD.</p>';
 			// U3 (U-15, U-28): a caption names the table, and on phones each row
 			// becomes a card (fixes.css) whose cells carry their column name.
-			var colSpecs = 'Publisher specs', colBest = 'Highest settings at ' + target + '+ FPS';
+			var colSpecs = 'CPU, GPU and RAM vs publisher specs', colBest = 'Highest settings at ' + target + '+ FPS';
 			html += '<div class="cs-table-wrap cs-cir-wrap"><table class="cs-result-table cs-cir-table"><caption class="screen-reader-text">Your PC in ' + keys.length + ' games at ' + RES_LABELS[ v.resolution ] + '</caption><thead><tr><th scope="col">Game</th><th scope="col">' + colSpecs + '</th><th scope="col">' + colBest + '</th></tr></thead><tbody>';
 			rows.forEach( function ( r ) {
 				html += '<tr><th scope="row">' + r[ 0 ] + '</th><td data-label="' + escapeHtml( colSpecs ) + '">' + r[ 1 ] + '</td><td data-label="' + escapeHtml( colBest ) + '">' + r[ 2 ] + '</td></tr>';

@@ -85,6 +85,14 @@ function cs_get_games_data() {
 			'req'  => array( 'min' => array( 'cpu' => 22, 'gpu' => 7 ), 'rec' => array( 'cpu' => 40, 'gpu' => 31 ) ),
 			'upscaling' => true, 'framegen' => true,
 			'source_url' => 'https://support.rockstargames.com/articles/lMQXeP2Z1mN3g9oZiBZFR/grand-theft-auto-v-pc-system-requirements',
+			// Dec 2026 (batch 1): Rockstar Support (updated 10 Dec 2025) lists
+			// minimum storage "105GB SSD Required" and recommended "105GB
+			// DirectStorage-compatible drive" and "16GB Dual-Channel
+			// Configuration RAM"; Steam (app 3240220) says "SSD Required" and
+			// "SSD with DirectStorage-compatibility". Only add these keys for a
+			// game whose publisher states them.
+			'storage_type' => array( 'min' => 'SSD required', 'rec' => 'DirectStorage-compatible SSD' ),
+			'ram_note'     => array( 'rec' => 'dual-channel' ),
 		),
 		// Corrected during Sep 2026 audit: only the recommended-tier OS field
 		// was wrong. CD Projekt Red's own Steam listing states the recommended

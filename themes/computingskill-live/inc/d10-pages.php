@@ -233,7 +233,7 @@ function cs_can_i_run_shortcode() {
 	$html .= cs_tl_faq( array(
 		__( 'How do I know if my PC can run a game?', 'computingskill' ) => __( 'Compare your CPU, graphics card and RAM with the game’s published minimum and recommended specs, or pick your parts in the checker above. It estimates the highest settings each game reaches at your target frame rate, which tells you more than a pass/fail check.', 'computingskill' ),
 		__( 'What if my CPU or graphics card is not listed?', 'computingskill' ) => __( 'Choose “Other / not listed” and then the listed part that reviews place closest to yours in performance. The estimate then uses that part’s data.', 'computingskill' ),
-		__( 'Is meeting the minimum requirements enough?', 'computingskill' ) => __( 'Minimum requirements usually mean 1080p at low settings and around 30 FPS. For 60 FPS at higher settings, aim for the recommended specs or above.', 'computingskill' ),
+		__( 'Is meeting the minimum requirements enough?', 'computingskill' ) => __( 'Meeting the minimum means the publisher says the game should start and run. Most publishers do not say what resolution or frame rate the minimum or recommended specs aim for; where one does, the game’s own page shows it. The FPS column in the checker above is our own estimate, not a publisher figure, so use it to see which settings your parts are likely to reach.', 'computingskill' ),
 		__( 'Does RAM affect whether I can run a game?', 'computingskill' ) => __( 'Below the publisher’s minimum, a game may stutter badly or refuse to start. Between minimum and recommended it usually runs but can stutter in busy scenes. Our RAM Calculator suggests a kit size for gaming.', 'computingskill' ),
 	) );
 	return $html;

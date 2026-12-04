@@ -2,6 +2,15 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.69 (4 Dec 2026) — Batch 1: accuracy fixes from the ChatGPT audit check
+Verified report: audit/chatgpt-verify-2026-12-04/chatgpt-audit-verification.md (project files). No indexing, sitemap or calculator-maths change.
+- GTA V Enhanced (data/games-data.php): new optional keys `storage_type` and `ram_note`, only for games whose publisher states them. Spec table shows "105 GB, SSD required" (minimum), "105 GB, DirectStorage-compatible SSD" and "16 GB (dual-channel)" (recommended), per Rockstar Support and Steam. Same cells on /gta-6-system-requirements/.
+- Game pages (inc/games-content.php): removed the unmeasured "below 16GB it stops paging / stutters" claim from the body and the RAM FAQ; wording now sticks to the publisher's minimum and recommended figures (and says so when the recommended tier is our own suggestion, e.g. Counter-Strike 2). When the publisher requires an SSD, the storage sentence says a hard drive is not supported.
+- Game CTA button (single-cs_game.php): "Check Your PC for X" is now "Estimate X FPS" (it opens the FPS Calculator).
+- Can I Run It (assets/js/calculators.js): column "CPU, GPU and RAM vs publisher specs", headline says "recommended CPU, GPU and RAM specs", and a Checked / Not checked line (Windows, SSD/HDD, free space are not checked).
+- Can I Run It FAQ (inc/d10-pages.php): dropped "minimum usually means 1080p low ~30 FPS"; says publishers rarely state a target and the FPS column is our estimate.
+- `CS_BATCH1_REV` purges LiteSpeed once.
+
 ## 1.0.66 (21 Nov 2026) — GTA 6 PC status page
 GTA VI launched 19 Nov 2026 on PS5 and Xbox Series X|S only; Rockstar has announced no PC version and no PC requirements (checked 21 Nov 2026). New code: `themes/computingskill-live/inc/gta6-page.php`.
 - New page /gta-6-system-requirements/ (created once, guide template, shortcode `[cs_gta6_status]`): quick answer, official vs reported table with sources, Rockstar console-to-PC history, GTA V Enhanced and RDR2 official specs (from data/games-data.php), console-level GPU table (hardware-data scores vs PS5 level ~42, labelled as a comparison), VRAM/CPU/RAM/storage notes, laptop guidance, scam warning, 6 FAQ (FAQPage schema). No GTA 6 spec or FPS figure anywhere.
