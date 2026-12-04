@@ -56,8 +56,8 @@ while ( have_posts() ) :
 							<tbody>
 								<tr><td><?php esc_html_e( 'CPU', 'computingskill' ); ?></td><td><?php echo esc_html( $g['min']['cpu'] ); ?></td><td><?php echo esc_html( $g['rec']['cpu'] ); ?></td></tr>
 								<tr><td><?php esc_html_e( 'GPU', 'computingskill' ); ?></td><td><?php echo esc_html( $g['min']['gpu'] ); ?></td><td><?php echo esc_html( $g['rec']['gpu'] ); ?></td></tr>
-								<tr><td><?php esc_html_e( 'RAM', 'computingskill' ); ?></td><td><?php echo esc_html( $g['min']['ram'] . ' GB' ); ?></td><td><?php echo esc_html( $g['rec']['ram'] . ' GB' ); ?></td></tr>
-								<tr><td><?php esc_html_e( 'Storage', 'computingskill' ); ?></td><td><?php echo esc_html( $g['min']['storage_gb'] . ' GB' ); ?></td><td><?php echo esc_html( $g['rec']['storage_gb'] . ' GB' ); ?></td></tr>
+								<tr><td><?php esc_html_e( 'RAM', 'computingskill' ); ?></td><td><?php echo esc_html( function_exists( 'cs_game_ram_cell' ) ? cs_game_ram_cell( $g, 'min' ) : $g['min']['ram'] . ' GB' ); ?></td><td><?php echo esc_html( function_exists( 'cs_game_ram_cell' ) ? cs_game_ram_cell( $g, 'rec' ) : $g['rec']['ram'] . ' GB' ); ?></td></tr>
+								<tr><td><?php esc_html_e( 'Storage', 'computingskill' ); ?></td><td><?php echo esc_html( function_exists( 'cs_game_storage_cell' ) ? cs_game_storage_cell( $g, 'min' ) : $g['min']['storage_gb'] . ' GB' ); ?></td><td><?php echo esc_html( function_exists( 'cs_game_storage_cell' ) ? cs_game_storage_cell( $g, 'rec' ) : $g['rec']['storage_gb'] . ' GB' ); ?></td></tr>
 								<tr><td><?php esc_html_e( 'OS', 'computingskill' ); ?></td><td><?php echo esc_html( $g['min']['os'] ); ?></td><td><?php echo esc_html( $g['rec']['os'] ); ?></td></tr>
 							</tbody>
 						</table>
@@ -84,7 +84,7 @@ while ( have_posts() ) :
 					<?php // U4 (U-23): the button opened the Bottleneck Calculator, which doesn't answer "can I run this game"; it now opens the FPS Calculator with this game picked. ?>
 					<div class="cs-game-cta">
 						<p><?php echo esc_html( sprintf( __( 'Want to know roughly what frame rate your own CPU and graphics card get in %s, not just whether you clear the minimum?', 'computingskill' ), $g['name'] ) ); ?></p>
-						<a class="cs-calc-submit cs-game-cta-button" href="<?php echo esc_url( add_query_arg( 'game', $slug, home_url( '/fps-calculator/' ) ) ); ?>"><?php echo esc_html( sprintf( __( 'Check Your PC for %s', 'computingskill' ), $g['name'] ) ); ?></a>
+						<a class="cs-calc-submit cs-game-cta-button" href="<?php echo esc_url( add_query_arg( 'game', $slug, home_url( '/fps-calculator/' ) ) ); ?>"><?php echo esc_html( sprintf( __( 'Estimate %s FPS', 'computingskill' ), $g['name'] ) ); ?></a>
 						<p class="cs-game-cta-more">
 							<?php
 							printf(

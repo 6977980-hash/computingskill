@@ -281,8 +281,8 @@ function cs_gta6_status_shortcode() {
 		}
 		$g      = $games[ $slug ];
 		$name   = '<a href="' . esc_url( home_url( '/games/' . $slug . '/' ) ) . '">' . esc_html( $g['name'] ) . '</a>';
-		$rows[] = array( $name . ' ' . esc_html__( '(minimum)', 'computingskill' ), esc_html( $g['min']['cpu'] ), esc_html( $g['min']['gpu'] ), esc_html( $g['min']['ram'] . 'GB' ), esc_html( $g['min']['storage_gb'] . 'GB' ) );
-		$rows[] = array( $name . ' ' . esc_html__( '(recommended)', 'computingskill' ), esc_html( $g['rec']['cpu'] ), esc_html( $g['rec']['gpu'] ), esc_html( $g['rec']['ram'] . 'GB' ), esc_html( $g['rec']['storage_gb'] . 'GB' ) );
+		$rows[] = array( $name . ' ' . esc_html__( '(minimum)', 'computingskill' ), esc_html( $g['min']['cpu'] ), esc_html( $g['min']['gpu'] ), esc_html( function_exists( 'cs_game_ram_cell' ) ? cs_game_ram_cell( $g, 'min' ) : $g['min']['ram'] . ' GB' ), esc_html( function_exists( 'cs_game_storage_cell' ) ? cs_game_storage_cell( $g, 'min' ) : $g['min']['storage_gb'] . ' GB' ) );
+		$rows[] = array( $name . ' ' . esc_html__( '(recommended)', 'computingskill' ), esc_html( $g['rec']['cpu'] ), esc_html( $g['rec']['gpu'] ), esc_html( function_exists( 'cs_game_ram_cell' ) ? cs_game_ram_cell( $g, 'rec' ) : $g['rec']['ram'] . ' GB' ), esc_html( function_exists( 'cs_game_storage_cell' ) ? cs_game_storage_cell( $g, 'rec' ) : $g['rec']['storage_gb'] . ' GB' ) );
 	}
 	if ( $rows ) {
 		$html .= cs_pp_table( __( 'Rockstar’s published PC requirements (not GTA 6)', 'computingskill' ), array( __( 'Game and tier', 'computingskill' ), __( 'CPU', 'computingskill' ), __( 'GPU', 'computingskill' ), __( 'RAM', 'computingskill' ), __( 'Storage', 'computingskill' ) ), $rows );

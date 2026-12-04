@@ -54,15 +54,47 @@ function cs_game_genre_insight( $genre ) {
  * in data/games-data.php, so it is factually specific to the game even
  * when the surrounding sentence structure is shared.
  */
+/**
+ * Batch 1 (Dec 2026): table cells with the publisher's own storage type and
+ * RAM notes ('storage_type' / 'ram_note' in data/games-data.php), when given.
+ *
+ * @param array  $g    Game data.
+ * @param string $tier 'min' or 'rec'.
+ */
+function cs_game_storage_cell( $g, $tier ) {
+	$cell = $g[ $tier ]['storage_gb'] . ' GB';
+	return empty( $g['storage_type'][ $tier ] ) ? $cell : $cell . ', ' . $g['storage_type'][ $tier ];
+}
+
+function cs_game_ram_cell( $g, $tier ) {
+	$cell = $g[ $tier ]['ram'] . ' GB';
+	return empty( $g['ram_note'][ $tier ] ) ? $cell : $cell . ' (' . $g['ram_note'][ $tier ] . ')';
+}
+
+/**
+ * True when the publisher lists an SSD as a minimum requirement.
+ */
+function cs_game_ssd_required( $g ) {
+	return ! empty( $g['storage_type']['min'] ) && false !== stripos( $g['storage_type']['min'], 'SSD' );
+}
+
 function cs_game_ram_storage_note( $g ) {
 	$min_ram = (int) $g['min']['ram'];
 	$rec_ram = (int) $g['rec']['ram'];
 	$storage = cs_game_storage_gb( $g );
 
-	if ( $rec_ram > $min_ram ) {
+	if ( $rec_ram > $min_ram && ! cs_game_rec_official( $g ) ) {
+		$ram_sentence = sprintf(
+			/* translators: 1: minimum RAM, 2: suggested RAM, 3: game name */
+			__( 'The publisher of %3$s lists %1$dGB of RAM as the minimum and no recommended tier. The %2$dGB in our Recommended column is our own suggestion for headroom, not a publisher figure.', 'computingskill' ),
+			$min_ram,
+			$rec_ram,
+			$g['name']
+		);
+	} elseif ( $rec_ram > $min_ram ) {
 		$ram_sentence = sprintf(
 			/* translators: 1: minimum RAM, 2: recommended RAM, 3: game name */
-			__( 'The jump from %1$dGB to %2$dGB of RAM between the minimum and recommended spec is where %3$s stops paging textures and level data from disk mid-play — below %2$dGB, that shows up as short stutters and pop-in rather than a flat drop in average framerate.', 'computingskill' ),
+			__( 'The publisher of %3$s lists %1$dGB of RAM as the minimum and %2$dGB as the recommended amount. The minimum is what the game needs to start and run; the recommended figure is what the publisher pairs with its recommended CPU and graphics card, and it leaves room for apps you keep open alongside the game.', 'computingskill' ),
 			$min_ram,
 			$rec_ram,
 			$g['name']
@@ -74,6 +106,18 @@ function cs_game_ram_storage_note( $g ) {
 			$min_ram,
 			$g['name']
 		);
+	}
+
+	if ( cs_game_ssd_required( $g ) ) {
+		$storage_sentence = sprintf(
+			/* translators: 1: storage in GB, 2: game name, 3: recommended storage type */
+			__( 'For storage, the publisher lists an SSD as a minimum requirement for %2$s, so a hard drive is not supported, and asks for about %1$dGB of free space. Its recommended spec is a %3$s.', 'computingskill' ),
+			$storage,
+			$g['name'],
+			! empty( $g['storage_type']['rec'] ) ? $g['storage_type']['rec'] : __( 'SSD', 'computingskill' )
+		);
+		$note = cs_game_storage_mismatch_note( $g );
+		return $ram_sentence . ' ' . $storage_sentence . ( $note ? ' ' . $note : '' );
 	}
 
 	$storage_sentence = sprintf(
@@ -278,12 +322,12 @@ function cs_game_faq_section( $g ) {
 	$q1 = sprintf( __( 'Is %1$dGB of RAM enough to run %2$s?', 'computingskill' ), $min_ram, $name );
 	if ( $rec_ram > $min_ram ) {
 		$a1 = sprintf(
-			__( "%1\$dGB is the publisher's stated minimum, meaning %2\$s will start and run, but %3\$dGB (%5\$s) avoids the stuttering that comes from paging assets off your storage drive mid-session. Use our %4\$s to check your exact total against everything else you run alongside it.", 'computingskill' ),
+			__( "%1\$dGB is the publisher's stated minimum, so %2\$s should start and run with it; %3\$dGB is %5\$s. Use our %4\$s to check your exact total against everything else you run alongside it.", 'computingskill' ),
 			$min_ram,
 			$name,
 			$rec_ram,
 			'<a href="' . esc_url( home_url( '/ram-calculator/' ) ) . '">' . esc_html__( 'RAM calculator', 'computingskill' ) . '</a>',
-			cs_game_rec_official( $g ) ? __( 'the recommended figure', 'computingskill' ) : __( 'our suggested figure; the publisher lists no recommended tier', 'computingskill' )
+			cs_game_rec_official( $g ) ? __( 'the recommended figure, the amount that goes with the recommended CPU and graphics card', 'computingskill' ) : __( 'our own suggestion for headroom, since the publisher lists no recommended tier', 'computingskill' )
 		);
 	} else {
 		$a1 = sprintf(
@@ -480,3 +524,19 @@ function cs_games_hub_overview( $games ) {
 	<?php
 	return ob_get_clean();
 }
+
+/**
+ * Batch 1 (Dec 2026): purge the page cache once so the game pages, the GTA 6
+ * page and /can-i-run-it/ show the corrected wording without a manual purge.
+ */
+if ( ! defined( 'CS_BATCH1_REV' ) ) {
+	define( 'CS_BATCH1_REV', '2026-12-04-b1' );
+}
+function cs_batch1_purge_once() {
+	if ( wp_installing() || get_option( 'cs_batch1_rev' ) === CS_BATCH1_REV ) {
+		return;
+	}
+	update_option( 'cs_batch1_rev', CS_BATCH1_REV, true );
+	do_action( 'litespeed_purge_all' );
+}
+add_action( 'init', 'cs_batch1_purge_once', 40 );
