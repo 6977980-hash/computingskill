@@ -1990,6 +1990,21 @@
 		} );
 		return best;
 	}
+	// Batch 2 (Dec 2026): FPS now vs with one part swapped, from the FPS
+	// Calculator's own formula (fpsCeilings, typical AAA game, high preset,
+	// no upscaling) and the same range and "under 6% = balanced" rules.
+	function upgradeFpsAt( cpu, gpu, res ) {
+		var c = fpsCeilings( cpu, gpu, res, 'high', 'aaa' );
+		var est = Math.min( c.gpu, c.cpu );
+		var closeness = est / Math.max( c.gpu, c.cpu );
+		var spread = closeness >= 0.85 ? 0.22 : 0.15;
+		return {
+			mid: Math.round( est ),
+			low: Math.round( est * ( 1 - spread ) ),
+			high: Math.round( est * ( 1 + spread ) ),
+			limiter: Math.round( ( 1 - closeness ) * 100 ) < 6 ? 'CPU and GPU about even' : ( c.gpu < c.cpu ? 'the ' + gpu.name + ' (GPU-bound)' : 'the ' + cpu.name + ' (CPU-bound)' )
+		};
+	}
 	CS_DEFS.upgrade = {
 		share: true, // E4 (UX-03)
 		fields: [
@@ -2031,10 +2046,12 @@
 			if ( v.ram < 16 ) {
 				items.push( { sev: v.ram <= 8 ? 40 : 20, html: escapeHtml( 'RAM — ' + v.ram + 'GB is tight for modern games and multitasking; 16GB is the current sensible minimum.' ) } );
 			}
+			var picks = [];
+			var cpuSwap = '';
 			if ( gpu.score < targetGpuScore ) {
 				// U1 (U-12): name the level and the slowest current cards that
 				// reach it, with a link to try one in the FPS Calculator.
-				var picks = upgradeGpuPicks( hw, targetGpuScore );
+				picks = upgradeGpuPicks( hw, targetGpuScore );
 				var gpuHtml = escapeHtml( 'GPU — the ' + gpu.name + ' is below the performance level typically needed for ' + ( gaming ? RES_LABELS[ v.target ] + ' gaming' : 'GPU-accelerated creative work' ) + ' (a gaming score of ' + targetGpuScore + ' or more' + ( picks.length ? ', for example the ' + picks.map( function ( k ) { return hw.gpu[ k ].name; } ).join( ', ' ) + ' or faster' : '' ) + ').' );
 				if ( picks.length ) {
 					gpuHtml += ' <a href="/fps-calculator/?cpu=' + encodeURIComponent( v.cpu ) + '&amp;gpu=' + encodeURIComponent( picks[ 0 ] ) + resParam + '">' + escapeHtml( 'Try the ' + hw.gpu[ picks[ 0 ] ].name + ' with your CPU in the FPS Calculator' ) + '</a>, or see the <a href="/gpu-tier-list/">GPU tier list</a>.';
@@ -2051,6 +2068,7 @@
 					// U1 (U-04): same rule as cs_bn_is_top_cpu(): nothing faster exists.
 					notes.push( 'The ' + gpu.name + ' outruns even the ' + cpu.name + ' at ' + RES_LABELS[ v.target ] + ' (CPU bottleneck of about ' + bnPct( r ) + '), but no faster gaming CPU exists on any socket. That is normal for a card this fast; a higher resolution or settings puts its extra speed to use.' );
 				} else if ( r.component === 'cpu' && r.percent >= 15 ) {
+					cpuSwap = up;
 					items.push( { sev: r.percent, html: escapeHtml( 'CPU — the ' + cpu.name + ' holds the ' + gpu.name + ' back at ' + RES_LABELS[ v.target ] + ': ' + BN_SEV_WORD[ r.severity ].toLowerCase() + ' CPU bottleneck of about ' + bnPct( r ) + ' in our Bottleneck Calculator.' + cpuNext ) + cpuLink } );
 				} else if ( r.component === 'cpu' ) {
 					notes.push( 'The ' + cpu.name + ' shows only a mild CPU bottleneck (' + bnPct( r ) + ') with this card at ' + RES_LABELS[ v.target ] + ', so a CPU upgrade isn’t a priority.' );
@@ -2072,6 +2090,26 @@
 				html += '</ol>';
 			}
 			notes.forEach( function ( n ) { html += '<p>' + escapeHtml( n ) + '</p>'; } );
+			// Batch 2 (Dec 2026): what one suggested swap changes, side by side.
+			if ( gaming && ( picks.length || cpuSwap ) ) {
+				var now = upgradeFpsAt( cpu, gpu, v.target );
+				var swaps = [];
+				if ( picks.length ) {
+					swaps.push( { label: 'GPU → ' + hw.gpu[ picks[ 0 ] ].name, cpu: cpu, gpu: hw.gpu[ picks[ 0 ] ] } );
+				}
+				if ( cpuSwap ) {
+					swaps.push( { label: 'CPU → ' + hw.cpu[ cpuSwap ].name, cpu: hw.cpu[ cpuSwap ], gpu: gpu } );
+				}
+				var rowsHtml = '<tr><th scope="row">' + escapeHtml( 'Your PC now' ) + '</th><td>' + now.low + ' – ' + now.high + ' FPS</td><td>' + escapeHtml( now.limiter ) + '</td><td>' + ( gpu.recommended_psu_w ? gpu.recommended_psu_w + 'W+' : '—' ) + '</td></tr>';
+				swaps.forEach( function ( sw ) {
+					var after = upgradeFpsAt( sw.cpu, sw.gpu, v.target );
+					var gain = now.mid ? Math.round( ( after.mid / now.mid - 1 ) * 100 ) : 0;
+					rowsHtml += '<tr><th scope="row">' + escapeHtml( sw.label ) + '</th><td>' + after.low + ' – ' + after.high + ' FPS <small>(' + ( gain >= 0 ? '+' : '' ) + gain + '% midpoint)</small></td><td>' + escapeHtml( after.limiter ) + '</td><td>' + ( sw.gpu.recommended_psu_w ? sw.gpu.recommended_psu_w + 'W+' : '—' ) + '</td></tr>';
+				} );
+				html += '<h3 class="cs-upgrade-compare-title">' + escapeHtml( 'One change at a time: estimated FPS at ' + RES_LABELS[ v.target ] ) + '</h3>';
+				html += '<div class="cs-table-wrap"><table class="cs-result-table cs-upgrade-compare"><caption class="screen-reader-text">' + escapeHtml( 'Your PC now and with each suggested upgrade' ) + '</caption><thead><tr><th scope="col">Build</th><th scope="col">Estimated FPS</th><th scope="col">Likely limiting part</th><th scope="col">GPU maker’s PSU advice</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+				html += '<p class="cs-disclaimer">FPS: the FPS Calculator’s formula for a typical AAA game at high settings, no upscaling or frame generation. PSU: the graphics card maker’s recommended power supply for the whole PC. For a figure built from all your parts, use the <a href="/psu-calculator/">PSU Calculator</a>.</p>';
+			}
 			html += '<p class="cs-disclaimer"><strong>Estimate only:</strong> based on typical requirements for your stated goal and, for gaming, the same engine as the PC Bottleneck Calculator (typical AAA game, high settings), not your exact game library.</p></div>';
 			return html;
 		}

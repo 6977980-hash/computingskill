@@ -530,7 +530,7 @@ function cs_games_hub_overview( $games ) {
  * page and /can-i-run-it/ show the corrected wording without a manual purge.
  */
 if ( ! defined( 'CS_BATCH1_REV' ) ) {
-	define( 'CS_BATCH1_REV', '2026-12-04-b1' );
+	define( 'CS_BATCH1_REV', '2026-12-04-b2' ); // b2 = batch 2 (1.0.70)
 }
 function cs_batch1_purge_once() {
 	if ( wp_installing() || get_option( 'cs_batch1_rev' ) === CS_BATCH1_REV ) {

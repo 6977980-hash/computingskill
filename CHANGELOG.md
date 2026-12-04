@@ -2,6 +2,12 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.70 (4 Dec 2026) — Batch 2: upgrade before/after, titles, RAM claims
+- PC Upgrade Calculator (assets/js/calculators.js `upgradeFpsAt()`): for gaming goals, a "One change at a time" table: your PC now vs the first suggested GPU and/or same-socket CPU, each with the estimated FPS range (FPS Calculator formula, typical AAA, high, no upscaling; numbers match the FPS Calculator), the likely limiting part and the GPU maker's PSU advice, with a link to the PSU Calculator. Ranking logic unchanged.
+- Titles (`cs_title_overrides()`, inc/seo-compat.php): /fps-calculator/ and /pc-upgrade-calculator/ were "{Name} - Computing Skill". Hypothesis titles; recheck in GSC.
+- Unmeasured RAM claims (inc/d10-pages.php): Can I Run It FAQ "Does RAM affect…" no longer says games stutter between minimum and recommended; the low-FPS guide says running out of RAM "can" cause stutter and to check Task Manager.
+- `CS_BATCH1_REV` 2026-12-04-b2 purges LiteSpeed once.
+
 ## 1.0.69 (4 Dec 2026) — Batch 1: accuracy fixes from the ChatGPT audit check
 Verified report: audit/chatgpt-verify-2026-12-04/chatgpt-audit-verification.md (project files). No indexing, sitemap or calculator-maths change.
 - GTA V Enhanced (data/games-data.php): new optional keys `storage_type` and `ram_note`, only for games whose publisher states them. Spec table shows "105 GB, SSD required" (minimum), "105 GB, DirectStorage-compatible SSD" and "16 GB (dual-channel)" (recommended), per Rockstar Support and Steam. Same cells on /gta-6-system-requirements/.
