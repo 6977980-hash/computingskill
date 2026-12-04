@@ -29,7 +29,7 @@ if ( ! defined( 'CS_R1_SINCE' ) ) {
 	define( 'CS_R1_SINCE', '2026-12-05 00:00:00' );
 }
 if ( ! defined( 'CS_R1_REV' ) ) {
-	define( 'CS_R1_REV', '2026-12-04-r1' );
+	define( 'CS_R1_REV', '2026-12-04-r1b' );
 }
 
 function cs_r1_post_types() {
@@ -112,7 +112,8 @@ function cs_r1_googlebot_meta() {
 add_action( 'wp_head', 'cs_r1_googlebot_meta', 1 );
 
 function cs_r1_sitemap_entry( $url, $type, $object ) {
-	if ( 'post' === $type && $object instanceof WP_Post && 'noindex' === cs_r1_status( $object ) ) {
+	// Rank Math passes a plain row object here (not always a WP_Post).
+	if ( 'post' === $type && is_object( $object ) && ! empty( $object->ID ) && 'noindex' === cs_r1_status( (int) $object->ID ) ) {
 		return false;
 	}
 	return $url;
