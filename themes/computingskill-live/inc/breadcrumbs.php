@@ -97,6 +97,10 @@ function cs_breadcrumb_parent() {
 		return $hub_page( 'blog', __( 'Blog', 'computingskill' ) );
 	}
 	$slug = get_post_field( 'post_name', get_queried_object_id() );
+	// P2: Home > About Us > Ali Ahmad.
+	if ( function_exists( 'cs_is_author_page' ) && cs_is_author_page() ) {
+		return $hub_page( 'about-us', __( 'About Us', 'computingskill' ) );
+	}
 	if ( in_array( $slug, array( 'storage-tools', 'internet-tools', 'display-tools' ), true ) ) {
 		return $hub_page( 'computer-tools', __( 'Computer Tools', 'computingskill' ) );
 	}

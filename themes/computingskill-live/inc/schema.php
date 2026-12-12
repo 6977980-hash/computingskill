@@ -362,6 +362,10 @@ function cs_schema_unify_author( $graphs ) {
 		if ( ! is_string( $value ) ) {
 			return false;
 		}
+		// P2: the real author page lives under /author/ too; its nodes stay.
+		if ( function_exists( 'cs_author_page_url' ) && 0 === strpos( $value, cs_author_page_url() ) ) {
+			return false;
+		}
 		return in_array( $value, $author_urls, true ) || false !== strpos( $value, '/author/' );
 	};
 
@@ -403,7 +407,8 @@ function cs_schema_unify_author( $graphs ) {
 			$has_person = true;
 		}
 	}
-	if ( ! $has_person && ( $used_person || ( is_singular( 'page' ) && 'about-us' === get_post_field( 'post_name' ) ) ) ) {
+	$is_profile = function_exists( 'cs_is_author_page' ) && cs_is_author_page();
+	if ( ! $has_person && ( $used_person || $is_profile || ( is_singular( 'page' ) && 'about-us' === get_post_field( 'post_name' ) ) ) ) {
 		$clean[] = cs_site_author_schema_node( $publisher_id );
 	}
 
@@ -514,6 +519,9 @@ function cs_schema_page_kind() {
 	if ( 'about-us' === $slug ) {
 		return 'about';
 	}
+	if ( function_exists( 'cs_is_author_page' ) && cs_is_author_page() ) {
+		return 'profile';
+	}
 	if ( 'contact' === $slug ) {
 		return 'contact';
 	}
@@ -525,8 +533,8 @@ function cs_schema_page_kind() {
 
 function cs_schema_normalize_types( $graphs ) {
 	$kind          = cs_schema_page_kind();
-	$drop_article  = in_array( $kind, array( 'app', 'hub', 'about', 'contact', 'legal' ), true );
-	$webpage_types = array( 'hub' => 'CollectionPage', 'about' => 'AboutPage', 'contact' => 'ContactPage' );
+	$drop_article  = in_array( $kind, array( 'app', 'hub', 'about', 'contact', 'legal', 'profile' ), true );
+	$webpage_types = array( 'hub' => 'CollectionPage', 'about' => 'AboutPage', 'contact' => 'ContactPage', 'profile' => 'ProfilePage' );
 	$article_types = array( 'Article', 'BlogPosting', 'NewsArticle' );
 
 	$out = array();
@@ -567,6 +575,10 @@ function cs_schema_normalize_types( $graphs ) {
 		}
 		if ( isset( $webpage_types[ $kind ] ) && array( 'WebPage' ) === $types ) {
 			$node['@type'] = $webpage_types[ $kind ];
+			// P2: the author page is about the author Person.
+			if ( 'profile' === $kind && function_exists( 'cs_site_author' ) ) {
+				$node['mainEntity'] = array( '@id' => cs_site_author()['id'] );
+			}
 		}
 		$out[] = $node;
 	}
