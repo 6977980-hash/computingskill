@@ -20,26 +20,52 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The public author: name, role, profile URL (About Us — the author
- * archive 301s to the homepage, see inc/redirects.php), schema @id, and
- * optional bio paragraphs.
+ * The public author: name, role, profile URL (the author page
+ * /author/ali-ahmad/, inc/p2-author-page.php, since P2 Dec 2026; was
+ * About Us), schema @id, bio paragraphs, and the optional photo, PC spec
+ * and profiles. Leave a field empty until Ali Ahmad gives it: the author
+ * page and schema show nothing in its place.
  */
 function cs_site_author() {
 	return array(
 		'name'     => 'Ali Ahmad',
 		'role'     => __( 'Founder and writer', 'computingskill' ),
-		'url'      => home_url( '/about-us/' ),
-		'id'       => home_url( '/about-us/#ali-ahmad' ),
-		// Ali Ahmad's own words (13 Oct 2026), translated from Roman Urdu.
+		'url'      => home_url( '/author/ali-ahmad/' ),
+		'id'       => home_url( '/author/ali-ahmad/#person' ),
+		// Photo: drop a square file at assets/img/author/ali-ahmad.(webp|jpg|png).
+		'image'    => cs_site_author_photo(),
+		// Ali Ahmad's own words (13 Oct and 12 Dec 2026), translated from Roman Urdu.
 		'bio'      => array(
-			__( 'Ali Ahmad has been upgrading PCs and working with computer hardware for 14 years.', 'computingskill' ),
-			__( 'Computing Skill was built so people can check specifications and estimated hardware scores from home, and work out how powerful a machine they really need for a given game or task, so they don’t waste money on an upgrade they’ll have to redo.', 'computingskill' ),
+			__( 'Ali Ahmad is a hardware and software solutions expert who has been upgrading PCs and working with computer hardware for 14 years.', 'computingskill' ),
+			__( 'Computing Skill was built so that anyone planning a PC can see exactly what they need before they buy: how much storage, how much RAM and which graphics card.', 'computingskill' ),
+			__( 'The aim is that nobody wastes money on the wrong parts, or ends up with a PC that is too weak for the games or work it was bought for.', 'computingskill' ),
 		),
-		// Profiles Ali Ahmad gave as his own; used for schema sameAs and the About Us link.
+		// Profiles Ali Ahmad gave as his own; used for schema sameAs, the
+		// author page and the About Us section.
 		'profiles' => array(
 			'LinkedIn' => 'https://www.linkedin.com/in/ali-ahmad-chaudhry-12777486/',
 		),
+		// His own PC, part => model, exactly as he gives it. Empty = hidden.
+		// Given 12 Dec 2026; graphics card not stated yet.
+		'pc'       => array(
+			__( 'Computer', 'computingskill' )  => 'Dell Vostro',
+			__( 'Processor', 'computingskill' ) => __( 'Intel Core i7, 7th generation', 'computingskill' ),
+			__( 'Memory', 'computingskill' )    => '16GB RAM',
+			__( 'Boot drive', 'computingskill' ) => '256GB SSD',
+			__( 'Storage', 'computingskill' )   => __( '2TB external hard drive', 'computingskill' ),
+		),
 	);
+}
+
+/** URL of the author photo in the theme, or '' when there is none. */
+function cs_site_author_photo() {
+	foreach ( array( 'webp', 'jpg', 'png' ) as $ext ) {
+		$rel = 'assets/img/author/ali-ahmad.' . $ext;
+		if ( file_exists( CS_THEME_DIR . '/' . $rel ) ) {
+			return get_template_directory_uri() . '/' . $rel;
+		}
+	}
+	return '';
 }
 
 /**
@@ -57,6 +83,9 @@ function cs_site_author_schema_node( $publisher_id = '' ) {
 	);
 	if ( ! empty( $author['profiles'] ) ) {
 		$node['sameAs'] = array_values( $author['profiles'] );
+	}
+	if ( ! empty( $author['image'] ) ) {
+		$node['image'] = $author['image'];
 	}
 	if ( '' !== $publisher_id ) {
 		$node['worksFor'] = array( '@id' => $publisher_id );
@@ -86,10 +115,11 @@ function cs_about_author_section( $content ) {
 	$html  = '<h2 id="who-runs-computing-skill">' . esc_html__( 'Who Runs Computing Skill', 'computingskill' ) . '</h2>';
 	$html .= '<p>' . sprintf(
 		/* translators: 1: author name (bold), 2: author role, lowercase, 3: author name */
-		esc_html__( 'Computing Skill is an independent site run by %1$s, its %2$s. The “By %3$s” line at the top of each page links here.', 'computingskill' ),
+		esc_html__( 'Computing Skill is an independent site run by %1$s, its %2$s. The “By %3$s” line at the top of each page links to the %4$s.', 'computingskill' ),
 		'<strong>' . esc_html( $author['name'] ) . '</strong>',
 		esc_html( strtolower( $author['role'] ) ),
-		esc_html( $author['name'] )
+		esc_html( $author['name'] ),
+		'<a href="' . esc_url( $author['url'] ) . '">' . esc_html__( 'author page', 'computingskill' ) . '</a>'
 	) . '</p>';
 	foreach ( $author['bio'] as $line ) {
 		$html .= '<p>' . esc_html( $line ) . '</p>';
@@ -106,6 +136,12 @@ function cs_about_author_section( $content ) {
 			implode( ', ', $links )
 		) . '</p>';
 	}
+	// P2: how the numbers are checked, in short (same points as the author page).
+	$html .= '<p>' . sprintf(
+		/* translators: %s: Methodology link */
+		esc_html__( 'How pages are checked: hardware specs link to the manufacturer, game requirements link to the publisher, CPU and GPU performance comes from the site’s index of published review averages, and every formula is written out on the %s page. A page’s “Last updated” date changes only when its content does.', 'computingskill' ),
+		'<a href="' . esc_url( home_url( '/methodology/' ) ) . '">' . esc_html__( 'Methodology', 'computingskill' ) . '</a>'
+	) . '</p>';
 	$html .= '<p>' . sprintf(
 		/* translators: %s: contact page link */
 		esc_html__( 'Everything described on this page, from estimates instead of benchmark claims to correcting errors once they are confirmed, applies to what is published here. Spotted a mistake? Send it through the %s page.', 'computingskill' ),

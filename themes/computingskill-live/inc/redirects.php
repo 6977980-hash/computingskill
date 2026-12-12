@@ -100,12 +100,14 @@ add_filter( 'rank_math/sitemap/entry', 'cs_sitemap_skip_redirected', 10, 3 );
  * display name was changed to "Computing Skill". Rather than editing the
  * nicename (a second URL to manage) or trying to populate an archive
  * this site structurally can't use, it's redirected to the homepage.
+ * P2 (Dec 2026): it now goes to the real author page /author/ali-ahmad/
+ * (inc/p2-author-page.php), which is a page, not this archive.
  * (The same URL is also removed from structured data — see
  * cs_schema_unify_author() in inc/schema.php.)
  */
 function cs_redirect_author_archive() {
 	if ( is_author() ) {
-		wp_safe_redirect( home_url( '/' ), 301 );
+		wp_safe_redirect( function_exists( 'cs_author_page_id' ) && cs_author_page_id() ? cs_author_page_url() : home_url( '/' ), 301 );
 		exit;
 	}
 }

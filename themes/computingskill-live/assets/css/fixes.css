@@ -312,3 +312,11 @@ html { scroll-padding-top: var(--cs-header-offset, 141px); }
 	.cs-calc-fields:has(> .cs-field-has-icon) > .cs-field:not(.cs-field-has-icon) { background: var(--cs-bg); border: 1px solid var(--cs-border); border-radius: 12px; padding: 12px 14px; }
 	.cs-calc-fields > .cs-field:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+/* P2 (Dec 2026): author page card (inc/p2-author-page.php). */
+.cs-author-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; margin: 0 0 24px; padding: 18px; background: var(--cs-surface); border: 1px solid var(--cs-border); border-radius: var(--cs-radius); }
+.cs-author-card .cs-author-photo { width: 120px; height: 120px; max-width: 120px; margin: 0; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+.cs-author-card-text p { margin: 0 0 4px; }
+.cs-author-name { font-size: 1.25rem; }
+.cs-author-role { color: var(--cs-text-muted); }
+.cs-author-links a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.cs-author-pc th { text-align: left; white-space: nowrap; }

@@ -110,9 +110,8 @@ function cs_archive_intro( $post_type ) {
  * revised). The name comes from cs_site_author() (inc/author.php), not
  * the WordPress account's display name (Oct 2026 audit, FIX-15). The date
  * is the post's real last-modified date from WordPress, never a hand-set
- * "freshness" date. The name links to About
- * Us rather than the author archive, which 301s to the homepage (see
- * inc/redirects.php).
+ * "freshness" date. The name links to the author page
+ * /author/ali-ahmad/ (P2, inc/p2-author-page.php; was About Us).
  */
 function cs_article_meta() {
 	if ( ! is_singular() || is_front_page() ) {

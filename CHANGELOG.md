@@ -2,6 +2,14 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.73 (12 Dec 2026) — P2: author page and honest dates
+Audit: audit/2026-12-12/site-audit-2026-12-12.md (EEAT-01, EEAT-02), handoff P2-author-and-dates.md (project files).
+- EEAT-01 author page `/author/ali-ahmad/` (new inc/p2-author-page.php): a normal page (slug ali-ahmad, `[cs_author_profile]`, Guide template) created once and served at /author/ali-ahmad/ via `parse_request` + `page_link`; /ali-ahmad/ and any real author archive 301 there. Indexable page (not an R1 post type), in the page sitemap. Shows photo, name, role, bio, his PC, profiles, "what Ali builds" links, how the numbers are checked, contact. Photo = assets/img/author/ali-ahmad.webp (Ali's own, cropped square, EXIF stripped); bio and PC spec are Ali's own words (12 Dec 2026, `cs_site_author()`); graphics card not given yet, so not listed. Empty fields show nothing in their place.
+- Bylines, hub bylines, privacy/editorial "run by" links and oEmbed now point at the author page (all read `cs_site_author()['url']`).
+- Schema: Person `@id` is now /author/ali-ahmad/#person (one node site-wide), url = author page, `image` when a photo exists, sameAs = given profiles. Author page is a ProfilePage with mainEntity = Person, no Article; its own /author/ nodes are no longer dropped by `cs_schema_unify_author()`. Breadcrumb: Home > About Us > Ali Ahmad.
+- About Us "Who Runs Computing Skill": links the author page and adds one "how pages are checked" line.
+- EEAT-02 dates: `CS_P2_DATES_REV` sets modified = 2026-12-04 20:50 UTC (batch 1/2 deploy) for /can-i-run-it/, /pc-upgrade-calculator/, /gta-6-system-requirements/, /low-gpu-usage-in-games/, forward-only (pages P1 dated 12 Dec keep that date); About Us dated now. `CS_P2_AUTHOR_REV` refreshes the sitemap cache and llms.txt and purges LiteSpeed once.
+
 ## 1.0.72 (12 Dec 2026) — P1 follow-up: VRAM sentences
 - Combo VRAM FAQ (inc/bottleneck-content.php) had its own copy of the old minimums and still said 8GB "covers high textures at 1440p"; it now reads `cs_bottleneck_vram_need()`.
 - GPU part pages (`cs_pp_vram_sentence()`): "below the 12GB ... at 1440p and 4K" now gives one figure per resolution ("10GB at 1440p and 12GB at 4K").
