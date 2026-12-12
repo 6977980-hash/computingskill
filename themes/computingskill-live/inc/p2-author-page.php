@@ -33,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Bump when the author page text or its links change (purges cache). */
 if ( ! defined( 'CS_P2_AUTHOR_REV' ) ) {
-	define( 'CS_P2_AUTHOR_REV', '2026-12-12-p2' );
+	define( 'CS_P2_AUTHOR_REV', '2026-12-12-p2b' ); // p2b: + graphics card, Facebook
 }
 /** Bump only with a change to cs_p2_batch_dated_pages(). */
 if ( ! defined( 'CS_P2_DATES_REV' ) ) {

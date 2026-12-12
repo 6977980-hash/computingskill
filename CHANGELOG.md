@@ -2,6 +2,9 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.74 (12 Dec 2026) — P2 follow-up: graphics card and Facebook
+- Author (inc/author.php, Ali's own info 12 Dec): PC table gains "Graphics card: AMD Radeon R7 250, 2GB DDR3"; profiles gain Facebook (author page, About Us, Person sameAs). `CS_P2_AUTHOR_REV` p2b purges LiteSpeed once.
+
 ## 1.0.73 (12 Dec 2026) — P2: author page and honest dates
 Audit: audit/2026-12-12/site-audit-2026-12-12.md (EEAT-01, EEAT-02), handoff P2-author-and-dates.md (project files).
 - EEAT-01 author page `/author/ali-ahmad/` (new inc/p2-author-page.php): a normal page (slug ali-ahmad, `[cs_author_profile]`, Guide template) created once and served at /author/ali-ahmad/ via `parse_request` + `page_link`; /ali-ahmad/ and any real author archive 301 there. Indexable page (not an R1 post type), in the page sitemap. Shows photo, name, role, bio, his PC, profiles, "what Ali builds" links, how the numbers are checked, contact. Photo = assets/img/author/ali-ahmad.webp (Ali's own, cropped square, EXIF stripped); bio and PC spec are Ali's own words (12 Dec 2026, `cs_site_author()`); graphics card not given yet, so not listed. Empty fields show nothing in their place.

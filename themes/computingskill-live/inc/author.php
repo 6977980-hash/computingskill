@@ -44,12 +44,14 @@ function cs_site_author() {
 		// author page and the About Us section.
 		'profiles' => array(
 			'LinkedIn' => 'https://www.linkedin.com/in/ali-ahmad-chaudhry-12777486/',
+			'Facebook' => 'https://www.facebook.com/aac7980',
 		),
 		// His own PC, part => model, exactly as he gives it. Empty = hidden.
-		// Given 12 Dec 2026; graphics card not stated yet.
+		// Given by Ali Ahmad, 12 Dec 2026.
 		'pc'       => array(
 			__( 'Computer', 'computingskill' )  => 'Dell Vostro',
 			__( 'Processor', 'computingskill' ) => __( 'Intel Core i7, 7th generation', 'computingskill' ),
+			__( 'Graphics card', 'computingskill' ) => 'AMD Radeon R7 250, 2GB DDR3',
 			__( 'Memory', 'computingskill' )    => '16GB RAM',
 			__( 'Boot drive', 'computingskill' ) => '256GB SSD',
 			__( 'Storage', 'computingskill' )   => __( '2TB external hard drive', 'computingskill' ),
