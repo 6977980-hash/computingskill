@@ -198,6 +198,12 @@ function cs_shorten_long_titles( $title ) {
 		}
 	}
 	if ( is_singular( 'cs_game' ) ) {
+		// P5 (Bing, Dec 2026): a game slug in cs_title_overrides() wins.
+		$game_overrides = cs_title_overrides();
+		$game_slug      = get_post_field( 'post_name', get_queried_object_id() );
+		if ( isset( $game_overrides[ $game_slug ] ) ) {
+			return $game_overrides[ $game_slug ];
+		}
 		/* translators: %s: game name */
 		$base = sprintf( __( '%s System Requirements', 'computingskill' ), get_the_title() );
 		// D6 (2.6): short game names gave 28-character titles. Say what the
@@ -266,7 +272,7 @@ function cs_title_overrides() {
 		'methodology'               => __( 'Methodology: How Our PC Calculators Work', 'computingskill' ),
 		'ssd-vs-hdd'                => __( 'SSD vs HDD: Speed, Durability, Price & Which to Pick', 'computingskill' ),
 		// G1 (live GSC, 1 Nov 2026): page one with 0 clicks, so the title names the picks.
-		'best-gpu-for-ryzen-5-5600' => __( 'Best GPU for Ryzen 5 5600 (2026): RX 9060 XT to RTX 5070', 'computingskill' ),
+		'best-gpu-for-ryzen-5-5600' => __( 'Best GPU for Ryzen 5 5600 (2026): Budget to No Bottleneck', 'computingskill' ),
 		'gpu-tier-list'             => __( 'GPU Tier List 2026: Graphics Cards Ranked for Gaming', 'computingskill' ),
 		'cpu-tier-list'             => __( 'CPU Tier List 2026: Best Gaming Processors Ranked', 'computingskill' ),
 		// GTA 6 (inc/gta6-page.php): answers the search in the title.
@@ -280,10 +286,10 @@ function cs_title_overrides() {
 		// K1 (GSC, 20 Oct 2026): calculators already ranking 10-20 had
 		// "{Name} - Computing Skill" titles that named none of their queries.
 		// G1: "storage needs/size calculator" searches.
-		'storage-calculator'        => __( 'Storage Calculator: How Much Space for Photos, Video & Games', 'computingskill' ),
+		'storage-calculator'        => __( 'Storage Calculator: How Many Photos, Videos & Games Fit?', 'computingskill' ),
 		'ssd-tbw-calculator'        => __( 'SSD TBW & DWPD Calculator: What TBW Means for a Drive', 'computingskill' ),
 		'ssd-lifespan-calculator'   => __( 'SSD Lifespan Calculator: How Long Does an SSD Last?', 'computingskill' ),
-		'resolution-calculator'     => __( 'Resolution Calculator: Pixels, Megapixels & Aspect Ratio', 'computingskill' ),
+		'resolution-calculator'     => __( 'Resolution Calculator: How Many Megapixels Is 1080p or 4K?', 'computingskill' ),
 		'upload-time-calculator'    => __( 'Upload Speed & Time Calculator: How Long Will It Take?', 'computingskill' ),
 		// K3 (GSC, 20 Oct 2026): tools with search volume but no presence yet.
 		'aspect-ratio-calculator'   => __( 'Aspect Ratio Calculator: 16:9, 21:9 & Any Resolution', 'computingskill' ),
@@ -293,13 +299,16 @@ function cs_title_overrides() {
 		'dpi-calculator'            => __( 'DPI Calculator: Print Size & Resolution, Print vs Mouse DPI', 'computingskill' ),
 		'cpu-power-consumption-calculator' => __( 'CPU Wattage Calculator: CPU Power Consumption in Watts', 'computingskill' ),
 		'pc-power-consumption-calculator'  => __( 'PC Power Consumption Calculator: Wattage & Electricity Cost', 'computingskill' ),
-		'pc-compatibility-checker'  => __( 'PC Part Compatibility Checker: CPU, Motherboard, GPU & PSU', 'computingskill' ),
+		'pc-compatibility-checker'  => __( 'PC Part Compatibility Checker: CPU, GPU, Motherboard & PSU', 'computingskill' ),
 		'cpu-bottleneck-explained'  => __( 'What Is a CPU Bottleneck? Signs & How to Fix It', 'computingskill' ),
 		// G1 (live GSC, 1 Nov 2026): these four still had "{Name} - Computing Skill".
-		'gpu-power-consumption-calculator' => __( 'GPU Power Consumption Calculator: Watts & Electricity Cost', 'computingskill' ),
+		'gpu-power-consumption-calculator' => __( 'GPU Power Consumption Calculator: How Many Watts & Cost', 'computingskill' ),
 		'1080p-vs-1440p-vs-4k'      => __( '1080p vs 1440p vs 4K: Pixels, FPS Cost & Which to Pick', 'computingskill' ),
 		'pc-bottleneck-calculator'  => __( 'Bottleneck Calculator: Is Your CPU or GPU Holding You Back?', 'computingskill' ),
 		'bandwidth-calculator'      => __( 'Bandwidth Calculator: How Much Bandwidth Do You Need?', 'computingskill' ),
+		// P5 (Bing, 12 Dec 2026): Bing searches ask "gta 5 enhanced requirements"
+		// and "how much storage"; the page had 130 impressions and 0 clicks.
+		'gta-5-enhanced'            => __( 'GTA 5 Enhanced PC Requirements: 105GB SSD, RAM & GPU', 'computingskill' ),
 		'archive:cs_game'           => __( 'PC Game System Requirements: Can Your PC Run It?', 'computingskill' ),
 		'term:buying-guides'        => __( 'PC Buying Guides: Articles - Computing Skill', 'computingskill' ),
 	);
@@ -387,7 +396,7 @@ function cs_page_description_overrides() {
 		'file-transfer-time-calculator' => __( 'Estimate file transfer time over USB 2.0 to USB 3.2, SATA, NVMe or 1/2.5/10 Gigabit Ethernet using each interface\'s real usable speed, or enter your own.', 'computingskill' ),
 		'ssd' => __( 'How SSDs work, NVMe vs SATA, and the specs that matter — interface, NAND type, DRAM cache, TBW endurance — plus how to choose the right SSD for your PC.', 'computingskill' ),
 		// K1: descriptions with a number from the page's own tables (inc/k1-pages.php).
-		'storage-calculator' => __( 'How many photos, hours of 4K video and games fit on 512GB, 1TB, 2TB or 4TB? A 1TB drive holds about 225,000 photos or 9 big games. Check your own files.', 'computingskill' ),
+		'storage-calculator' => __( 'How many games, photos or hours of video fit on 512GB to 4TB? 1TB holds about 18 games of 50GB or 225,000 photos. Enter your files to see the space needed.', 'computingskill' ),
 		// K3 (inc/k3-pages.php).
 		'download-time-calculator' => __( 'How long will a download take? A 100GB game takes at least 2h 13m on 100 Mbps. Enter your file size and speed, or see 25-150GB at 50 Mbps to 1 Gbps.', 'computingskill' ),
 		'monitor-size-calculator' => __( 'Monitor size calculator: a 27-inch 16:9 screen is 23.5 × 13.2 in (59.8 × 33.6 cm). Get any monitor\'s width and height and the best size for 1080p, 1440p or 4K.', 'computingskill' ),
@@ -400,7 +409,7 @@ function cs_page_description_overrides() {
 		// K2 (inc/k2-pages.php).
 		'vram' => __( 'VRAM (video RAM) is your graphics card\'s own memory. See VRAM vs RAM, dedicated vs shared GPU memory, and how to check how much VRAM you have.', 'computingskill' ),
 		'storage-tools' => __( 'Free storage calculators: SSD lifespan and TBW/DWPD endurance, drive space planning, and storage unit conversions, plus SSD, HDD and NVMe background guides.', 'computingskill' ),
-		'pc-compatibility-checker' => __( 'PC part compatibility checker: CPU socket and BIOS, DDR4 vs DDR5, case fit for board, cooler and GPU, PSU wattage and 16-pin cable, plus CPU-GPU compatibility.', 'computingskill' ),
+		'pc-compatibility-checker' => __( 'Check if your PC parts work together: CPU socket and BIOS, DDR4 vs DDR5, cooler, GPU and case fit, PSU wattage and 16-pin cable. Free, no sign-up.', 'computingskill' ),
 		'ssd-lifespan-calculator' => __( 'How long does an SSD last? A 600 TBW drive at 50GB of writes a day takes about 33 years to reach its rating. Enter yours, and learn to check SSD health.', 'computingskill' ),
 		'ssd-tbw-calculator' => __( 'TBW means terabytes written, an SSD\'s rated write endurance; many 1TB TLC drives are rated 600 TBW. Convert DWPD to TBW and compare typical ratings.', 'computingskill' ),
 		'cpu-performance-calculator' => __( 'See a CPU\'s gaming-performance score and gaming tier, from budget to high-end, placed from published review averages, with its cores, clocks, TDP and socket.', 'computingskill' ),
@@ -408,20 +417,22 @@ function cs_page_description_overrides() {
 		'pc-build-cost-calculator' => __( 'Add up your PC build part by part, see what share goes to the CPU, GPU, motherboard, RAM, storage, PSU, case and cooling, and how much of your budget is left.', 'computingskill' ),
 		'pc-case' => __( 'How PC case size, airflow, GPU clearance, cooler height and radiator support affect your build, and how to choose the right case form factor and layout.', 'computingskill' ),
 		'refresh-rate-calculator' => __( 'Convert monitor refresh rate (Hz) to frame time in milliseconds and back — for example 144Hz = 6.94ms — and see why higher refresh rates feel smoother.', 'computingskill' ),
-		'resolution-calculator' => __( 'Pixels, megapixels and aspect ratio for any resolution: 4K is 3840×2160, or 8.3 million pixels; 1080p is 2.07MP. Plus a render scale table (75% of 1440p).', 'computingskill' ),
+		'resolution-calculator' => __( 'How many megapixels is 1080p? 2.07MP. 1440p is 3.69MP and 4K (3840×2160) 8.3MP, 4× 1080p. Enter any resolution for pixels, megapixels and aspect ratio.', 'computingskill' ),
 		'upload-time-calculator' => __( 'Upload speed and time calculator: how long a video, file or backup takes to upload. 10GB at 20 Mbps takes about 1h 7m; see 1-100GB at 10-100 Mbps.', 'computingskill' ),
 		'privacy-policy' => __( 'How ComputingSkill handles contact messages, server logs, cookies and Google Analytics (only with your consent), what we never sell, and your privacy rights.', 'computingskill' ),
 		'terms-of-use' => __( 'The terms for using ComputingSkill.com: free calculators and guides, estimates rather than guarantees, acceptable use, our content and trademarks.', 'computingskill' ),
 		// D6 (2.7): the post's own description was 164 characters.
 		// G1: the picks themselves, so the snippet answers the query.
-		'best-gpu-for-ryzen-5-5600' => __( 'Best GPU for a Ryzen 5 5600 or 5600X: RX 9060 XT 16GB or RTX 5060 at 1080p, RTX 5070 or RX 9070 at 1440p, with no real bottleneck. 20 GPUs compared.', 'computingskill' ),
+		'best-gpu-for-ryzen-5-5600' => __( 'Best GPU for a Ryzen 5 5600 or 5600X: budget RX 9060 XT 16GB or RTX 5060 at 1080p, RTX 5070 or RX 9070 at 1440p, with no real bottleneck. 20 GPUs compared.', 'computingskill' ),
 		// G1 (inc/g1-pages.php).
-		'gpu-power-consumption-calculator' => __( 'How many watts does a GPU use? Idle, gaming (about 90% of board power) and full load, plus monthly electricity cost and how to size power for peak demand.', 'computingskill' ),
+		'gpu-power-consumption-calculator' => __( 'How many watts does a GPU use? An RTX 4060 draws about 104W in games, an RTX 5090 about 518W. Get idle, gaming and full-load watts and your monthly cost.', 'computingskill' ),
 		'1080p-vs-1440p-vs-4k' => __( '1080p is 2.1MP, 1440p 3.7MP and 4K 8.3MP, four times 1080p. See the visual difference, the GPU power each needs, the best monitor size and which to pick.', 'computingskill' ),
 		'pc-bottleneck-calculator' => __( 'Free bottleneck calculator: pick your CPU and GPU to see which part limits FPS at 1080p, 1440p and 4K, how much of the card goes unused, and what to upgrade.', 'computingskill' ),
 		'bandwidth-calculator' => __( 'How much bandwidth do you need? A 50GB backup in 8 hours needs about 14 Mbps. Calculate bandwidth from data and time, with the formula and an office example.', 'computingskill' ),
 		// GTA 6 (inc/gta6-page.php).
 		'gta-6-system-requirements' => __( 'GTA 6 is not on PC yet and Rockstar has published no PC requirements. Official facts vs reports, GTA V and RDR2 PC specs, and how your GPU compares with the PS5.', 'computingskill' ),
+		// P5 (Bing, 12 Dec 2026): cs_game slug, read by cs_improve_short_descriptions().
+		'gta-5-enhanced' => __( 'GTA 5 Enhanced needs 105GB on an SSD, 8GB RAM (16GB recommended) and a GTX 1630 or RX 6400; RTX 3060 or RX 6600 XT recommended. Check if your PC runs it.', 'computingskill' ),
 		'editorial-policy' => __( 'How ComputingSkill writes and checks its calculators and guides: who writes them, where the numbers come from, independence, and how corrections are made.', 'computingskill' ),
 	);
 }
@@ -431,7 +442,7 @@ function cs_improve_short_descriptions( $description ) {
 		// D6 (2.7): was 163 characters.
 		return __( 'Free PC hardware calculators: estimate CPU/GPU bottlenecks, PSU wattage, FPS, RAM and VRAM needs, and game requirements before you buy, build or upgrade.', 'computingskill' );
 	}
-	if ( is_singular( array( 'page', 'post' ) ) ) {
+	if ( is_singular( array( 'page', 'post', 'cs_game' ) ) ) {
 		$map  = cs_page_description_overrides();
 		$slug = get_post_field( 'post_name' );
 		if ( isset( $map[ $slug ] ) ) {
@@ -499,3 +510,36 @@ function cs_privacy_share_link_text( $content ) {
 	return preg_replace( '/' . preg_quote( $needle, '/' ) . '/', $needle . $extra, $content, 1 );
 }
 add_filter( 'the_content', 'cs_privacy_share_link_text', 20 );
+
+/**
+ * P5 (Bing CTR, 12 Dec 2026): titles and descriptions of the top Bing pages
+ * changed in code, so no save_post fired. Once per CS_P5_REV: purge the page
+ * cache and ping IndexNow (Bing) for the changed URLs. Dates are not touched:
+ * the visible page content did not change.
+ */
+if ( ! defined( 'CS_P5_REV' ) ) {
+	define( 'CS_P5_REV', '2026-12-12-p5' );
+}
+function cs_p5_changed_paths() {
+	return array(
+		'/resolution-calculator/',
+		'/pc-compatibility-checker/',
+		'/gpu-power-consumption-calculator/',
+		'/storage-calculator/',
+		'/games/gta-5-enhanced/',
+		'/best-gpu-for-ryzen-5-5600/',
+	);
+}
+function cs_p5_rev_run() {
+	if ( wp_installing() || get_option( 'cs_p5_rev' ) === CS_P5_REV ) {
+		return;
+	}
+	update_option( 'cs_p5_rev', CS_P5_REV, true );
+	do_action( 'litespeed_purge_all' );
+	if ( function_exists( 'cs_r3_indexnow_ping' ) ) {
+		foreach ( cs_p5_changed_paths() as $path ) {
+			cs_r3_indexnow_ping( home_url( $path ) );
+		}
+	}
+}
+add_action( 'init', 'cs_p5_rev_run', 44 );
