@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'CS_P1_TOUCH_REV' ) ) {
-	define( 'CS_P1_TOUCH_REV', '2026-12-12-p1' );
+	define( 'CS_P1_TOUCH_REV', '2026-12-12-p1b' ); // p1b: + combo/part VRAM sentence fix and the RTX 5060 post
 }
 
 function cs_p1_touch_targets() {
@@ -47,6 +47,12 @@ function cs_p1_touch_targets() {
 			}
 		} elseif ( array_intersect( explode( '-vs-', $p->post_name ), $small ) ) {
 			$ids[] = $p->ID;
+		}
+	}
+	foreach ( array_keys( cs_p1_post_fixes() ) as $slug ) {
+		$post = get_page_by_path( $slug, OBJECT, 'post' );
+		if ( $post && 'publish' === $post->post_status ) {
+			$ids[] = $post->ID;
 		}
 	}
 	$tier = get_page_by_path( 'gpu-tier-list' );
@@ -88,3 +94,31 @@ function cs_p1_pages_touch() {
 	do_action( 'litespeed_purge_all' );
 }
 add_action( 'init', 'cs_p1_pages_touch', 41 );
+
+/**
+ * Published posts whose hand-written figures quote the old 1440p VRAM
+ * minimum (8GB high / 10GB ultra) or FPS from before it changed. Same swap
+ * as inc/u2-text.php (cs_page_text_swap()); a sentence that no longer
+ * matches does nothing. The draft files in data/blog-drafts/ say the same.
+ */
+function cs_p1_post_fixes() {
+	return array(
+		'best-cpu-for-rtx-5060' => array(
+			array( 'about 113 FPS at 1080p, 73 at 1440p', 'about 113 FPS at 1080p, 73 at 1440p', __( 'about 113 FPS at 1080p, 66 at 1440p', 'computingskill' ) ),
+			array(
+				'At 1440p high (8GB) it still fits', 'push past it.',
+				__( 'At 1440p the calculator asks for 10GB at high and 12GB at ultra, so the 8GB card falls short there and ray tracing pushes it further past its limit.', 'computingskill' ),
+			),
+		),
+	);
+}
+
+function cs_p1_post_text( $content ) {
+	if ( ! is_singular( 'post' ) || ! function_exists( 'cs_page_text_swap' ) ) {
+		return $content;
+	}
+	$fixes = cs_p1_post_fixes();
+	$slug  = get_post_field( 'post_name' );
+	return empty( $fixes[ $slug ] ) ? $content : cs_page_text_swap( $content, $fixes[ $slug ] );
+}
+add_filter( 'the_content', 'cs_p1_post_text', 8 );

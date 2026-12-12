@@ -2,6 +2,11 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.72 (12 Dec 2026) — P1 follow-up: VRAM sentences
+- Combo VRAM FAQ (inc/bottleneck-content.php) had its own copy of the old minimums and still said 8GB "covers high textures at 1440p"; it now reads `cs_bottleneck_vram_need()`.
+- GPU part pages (`cs_pp_vram_sentence()`): "below the 12GB ... at 1440p and 4K" now gives one figure per resolution ("10GB at 1440p and 12GB at 4K").
+- Post /best-cpu-for-rtx-5060/ (DB text, swap in inc/p1-accuracy.php + draft file): 1440p FPS 73 -> 66 and the 1440p VRAM sentence. `CS_P1_TOUCH_REV` p1b re-dates the same posts plus that post and purges LiteSpeed once.
+
 ## 1.0.71 (12 Dec 2026) — P1: calculator accuracy (12 Dec audit)
 Audit: audit/2026-12-12/site-audit-2026-12-12.md, handoff P1-tool-accuracy.md (project files).
 - CALC-01 GPU gaming watts: one helper `gpuGamingWatts()` (assets/js/calculators.js) = ~90% of board power (was 70% on GPU Power, 100% on PC Power). GPU Power and PC Power now show the same GPU figure (RX 9070 XT: 274W). GPU "full load" = board power (the +8% is gone; the note says millisecond spikes can go higher, which the PSU Calculator's headroom covers). Same share in inc/aeo.php (GPU table, example builds, methodology), inc/g1-pages.php (cost table), inc/seo-compat.php (description), inc/calculator-pages.php (PC Power page text).
