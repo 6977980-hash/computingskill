@@ -2,6 +2,11 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.76 (12 Dec 2026) — P5: Bing click-through titles and descriptions
+
+- inc/seo-compat.php: new titles/descriptions matched to Bing WMT queries (3 months to 12 Dec) on /resolution-calculator/, /pc-compatibility-checker/, /gpu-power-consumption-calculator/, /storage-calculator/, /best-gpu-for-ryzen-5-5600/, plus /games/gta-5-enhanced/ (game pages now read per-slug overrides from cs_title_overrides() and cs_page_description_overrides()). /cpu-power-consumption-calculator/ unchanged (already 5% CTR).
+- One-time CS_P5_REV job: LiteSpeed purge + IndexNow ping for the 6 changed URLs. No dateModified change (visible content unchanged).
+
 ## 1.0.75 (13 Dec 2026) — P3: deepen the top pages + calibration
 Plan: audit/2026-12-12/gsc-bing-recovery-plan.md (P3 = S2/R2, CALC-03, CALC-07), handoff P3-deepen-winners.md (project files).
 - New inc/p3-deepen.php: a "Formula, sources and worked examples" box (before "Important Limitations") on the 8 pages that ranked: storage, resolution, GPU power, CPU power, SSD TBW, SSD lifespan, upload time, PC compatibility. Formula in plain words, worked examples computed from the same numbers as the tools, 2-3 named sources with links. `cs_p3_own_pc_data()` holds Ali's own readings for a "From Ali's own PC" block; empty until he sends them (no "tested" claims without his data).
