@@ -541,8 +541,17 @@ function cs_pp_vram_sentence( $gpu ) {
 		$parts[] = sprintf( __( 'enough for high (not ultra) textures at %s', 'computingskill' ), cs_bn_join( $high ) );
 	}
 	if ( $short ) {
-		$res     = array_search( end( $short ), $label, true );
-		$parts[] = sprintf( __( 'below the %1$dGB our VRAM rule asks for at %2$s high settings, so expect to lower texture quality there', 'computingskill' ), $need[ $res ]['high'], cs_bn_join( $short ) );
+		// P1 follow-up: one figure per resolution (1440p and 4K now ask for
+		// different amounts at high settings).
+		$asks = array();
+		foreach ( $fit as $res => $f ) {
+			if ( 'short' === $f ) {
+				/* translators: 1: GB, 2: resolution */
+				$asks[] = sprintf( __( '%1$dGB at %2$s', 'computingskill' ), $need[ $res ]['high'], $label[ $res ] );
+			}
+		}
+		/* translators: %s: e.g. "10GB at 1440p and 12GB at 4K" */
+		$parts[] = sprintf( __( 'below what our VRAM rule asks for at high settings (%s), so expect to lower texture quality there', 'computingskill' ), cs_bn_join( $asks ) );
 	}
 	/* translators: 1: GB, 2: sentence parts */
 	return sprintf( __( '%1$dGB of VRAM is %2$s.', 'computingskill' ), (int) $gpu['vram_gb'], cs_bn_join( $parts ) );

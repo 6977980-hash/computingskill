@@ -65,7 +65,7 @@ return array(
 <tr><td><a href="/hardware/ryzen-5-3600/">Ryzen 5 3600</a></td><td>AM4</td><td>CPU 21%</td><td>GPU-limited</td><td>GPU-limited</td><td>89</td><td>550W</td></tr>
 </tbody>
 </table>
-<p>Linked names open the full page for that pairing (or the processor's own page). With the fastest CPUs, the RTX 5060 itself tops out at about 113 FPS at 1080p, 73 at 1440p and 35 at 4K in our estimate. PSU sizes use our PSU Calculator's formula: the CPU at its maximum turbo or boost power, the RTX 5060's 145W, 2 RAM sticks, 2 drives, 3 fans, 30% headroom rounded up to 50W, and never below NVIDIA's 550W.</p>
+<p>Linked names open the full page for that pairing (or the processor's own page). With the fastest CPUs, the RTX 5060 itself tops out at about 113 FPS at 1080p, 66 at 1440p and 35 at 4K in our estimate. PSU sizes use our PSU Calculator's formula: the CPU at its maximum turbo or boost power, the RTX 5060's 145W, 2 RAM sticks, 2 drives, 3 fans, 30% headroom rounded up to 50W, and never below NVIDIA's 550W.</p>
 
 <h2>Our picks by platform</h2>
 <ul>
@@ -79,7 +79,7 @@ return array(
 <p>The two CPUs that do hold it back are the <a href="/bottleneck/core-i3-12100f-rtx-5060/">Core i3-12100F</a> (9% at 1080p, mild) and the <a href="/hardware/ryzen-5-3600/">Ryzen 5 3600</a> (21%, noticeable). On a Ryzen 5 3600, a drop-in AM4 upgrade such as the <a href="/comparisons/ryzen-5-3600-vs-ryzen-5-5600/">Ryzen 5 5600</a> (balanced with the RTX 5060) closes the gap; check your board maker's CPU support list and update the BIOS first.</p>
 
 <h2>Is 8GB of VRAM a problem?</h2>
-<p>For 1080p at high settings our <a href="/gpu-vram-calculator/">GPU VRAM Calculator</a> asks for 6GB, so the RTX 5060's 8GB is enough there; at 1080p ultra the target is 8GB, which leaves no headroom. At 1440p high (8GB) it still fits, but ultra textures (10GB) and ray tracing push past it. If you plan to play at 1440p, compare it with the 16GB <a href="/comparisons/rtx-5060-vs-rtx-5060-ti/">RTX 5060 Ti</a> or <a href="/comparisons/rtx-5060-vs-rx-9060-xt/">RX 9060 XT</a>, and see our <a href="/how-much-vram-do-i-need/">8GB vs 16GB VRAM guide</a>.</p>
+<p>For 1080p at high settings our <a href="/gpu-vram-calculator/">GPU VRAM Calculator</a> asks for 6GB, so the RTX 5060's 8GB is enough there; at 1080p ultra the target is 8GB, which leaves no headroom. At 1440p the calculator asks for 10GB at high and 12GB at ultra, so the 8GB card falls short there and ray tracing pushes it further past its limit. If you plan to play at 1440p, compare it with the 16GB <a href="/comparisons/rtx-5060-vs-rtx-5060-ti/">RTX 5060 Ti</a> or <a href="/comparisons/rtx-5060-vs-rx-9060-xt/">RX 9060 XT</a>, and see our <a href="/how-much-vram-do-i-need/">8GB vs 16GB VRAM guide</a>.</p>
 
 [cs_faq]
 [cs_faq_item q="What CPU do I need for an RTX 5060?"]In our estimates, a Ryzen 5 5600, Core i5-12400F or anything faster keeps the RTX 5060 fully busy at 1080p, 1440p and 4K. A faster CPU does not raise its FPS in typical AAA games.[/cs_faq_item]

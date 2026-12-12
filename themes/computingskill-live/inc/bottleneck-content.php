@@ -351,12 +351,9 @@ function cs_bottleneck_faq_items( $cpu_slug, $cpu, $gpu, $results ) {
 		'a' => $a . ' ' . $note,
 	);
 
-	// 2. VRAM, using the GPU VRAM Calculator's guideline.
-	$need  = array(
-		'1080p' => array( 'high' => 6, 'ultra' => 8 ),
-		'1440p' => array( 'high' => 8, 'ultra' => 10 ),
-		'4k'    => array( 'high' => 12, 'ultra' => 14 ),
-	);
+	// 2. VRAM, using the GPU VRAM Calculator's guideline (P1: the shared
+	// minimums, no local copy).
+	$need  = array_intersect_key( cs_bottleneck_vram_need(), array_flip( array( '1080p', '1440p', '4k' ) ) );
 	$vram  = (int) $gpu['vram_gb'];
 	$high  = array();
 	$ultra = array();
