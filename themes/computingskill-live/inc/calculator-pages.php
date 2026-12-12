@@ -205,6 +205,15 @@ function cs_calculator_page_fixes() {
 			),
 		),
 
+		// P3 (Dec 2026): the tool puts gaming at ~90% of board power (P1),
+		// not "well below" it.
+		'gpu-power-consumption-calculator' => array(
+			array(
+				'During typical gaming at settings that', 'on every frame.',
+				__( 'During typical gaming the calculator puts the card at about 90% of its board power, 288W for the RTX 4080, because reviews measure modern cards close to their rating in demanding games (an RTX 4090, rated 450W, averaged 417W in Cyberpunk 2077 at 4K ultra in overclocking.com’s test). Lighter games, frame-rate caps and V-Sync pull real draw lower.', 'computingskill' ),
+			),
+		),
+
 		// Audit 1.18.
 		'cpu-power-consumption-calculator' => array(
 			array(
@@ -266,7 +275,9 @@ function cs_calculator_page_fixes() {
 			),
 			array(
 				'Consider a system idling around', 'higher-power build.',
-				__( 'Take a Ryzen 5 7600 and an RTX 4070 with the default two RAM sticks, two drives and three fans. While gaming, the parts draw about 329W (the 7600 at about 48W, 55% of its 88W PPT; the RTX 4070 at 200W; 81W for the rest), which is about 374W from the wall. At idle the parts draw about 64W, or 80W from the wall. If you game for 3 hours a day and leave the PC idling for another 3 hours of light use, that is (374W × 3h) + (80W × 3h) ≈ 1.36 kWh per day. At an electricity price of $0.15 per kWh, that is about $0.20 per day, or roughly $6.13 a month: small on its own, but a useful number when comparing it against a higher-power build.', 'computingskill' ),
+				// P3 (Dec 2026): GPU gaming at 90% of board power (P1) and GPU idle
+				// at 5W + 5% (P3), as the calculator.
+				__( 'Take a Ryzen 5 7600 and an RTX 4070 with the default two RAM sticks, two drives and three fans. While gaming, the parts draw about 309W (the 7600 at about 48W, 55% of its 88W PPT; the RTX 4070 at 180W, 90% of its 200W board power; 81W for the rest), which is about 352W from the wall. At idle the parts draw about 49W (the CPU about 10W, the graphics card about 15W, the rest 24W), or 61W from the wall. If you game for 3 hours a day and leave the PC idling for another 3 hours of light use, that is (352W × 3h) + (61W × 3h) ≈ 1.24 kWh per day. At an electricity price of $0.15 per kWh, that is about $0.19 per day, or roughly $5.57 a month: small on its own, but a useful number when comparing it against a higher-power build.', 'computingskill' ),
 			),
 			array(
 				'PSU efficiency also means', 'actually receive.',
@@ -368,28 +379,28 @@ function cs_page_text_swap( $content, $list ) {
  * list only the pages that changed.
  */
 if ( ! defined( 'CS_CALC_PAGES_REV' ) ) {
-	define( 'CS_CALC_PAGES_REV', '2026-12-12-p1' );
+	define( 'CS_CALC_PAGES_REV', '2026-12-13-p3' );
 }
 
 function cs_calc_pages_changed() {
 	return array(
-		// P1 (12 Dec 2026 audit, tool accuracy): GPU gaming watts (~90% of
-		// board power), RAM minimum/recommended, 1440p VRAM minimums,
-		// per-tool disclaimers, social video data. G1, U4 follow-up, U4, U3,
+		// P3 (12 Dec 2026 plan, S2/R2): the eight top pages got the formula,
+		// sources and worked examples box (inc/p3-deepen.php); GPU idle is
+		// 5W + 5% of board power (GPU and PC Power pages, methodology); the
+		// Bottleneck Calculator shows the FPS ceilings next to the %, and
+		// the methodology page has the calibration note. P1, G1, U4, U3,
 		// U2, U1, K4, K3, K2, K1, D2, D3, D5 and D10 ran with earlier revs;
-		// their pages are dated. Generated posts: inc/p1-accuracy.php.
-		'gpu-power-consumption-calculator',
-		'pc-power-consumption-calculator',
-		'ram-calculator',
-		'how-much-ram-do-i-need',
-		'gpu-vram-calculator',
-		'how-much-vram-do-i-need',
-		'pc-bottleneck-calculator',
-		'fps-calculator',
-		'bandwidth-calculator',
-		'dpi-calculator',
+		// their pages are dated.
 		'storage-calculator',
-		'internet-data-usage-calculator',
+		'resolution-calculator',
+		'gpu-power-consumption-calculator',
+		'cpu-power-consumption-calculator',
+		'ssd-tbw-calculator',
+		'ssd-lifespan-calculator',
+		'upload-time-calculator',
+		'pc-compatibility-checker',
+		'pc-power-consumption-calculator',
+		'pc-bottleneck-calculator',
 		'methodology',
 	);
 }
