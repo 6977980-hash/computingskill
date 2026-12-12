@@ -596,7 +596,7 @@ function cs_methodology_engine_text( $content ) {
 		'#Power consumption estimates an average wattage draw at roughly 65% typical load \(CPU TDP \+ GPU TDP \+ a fixed allowance for the rest of the system\), then multiplies by your stated daily usage hours and electricity rate\.#u',
 		// D5 (audit 1.19): CPU gaming draw from max turbo/boost power, and
 		// PSU efficiency loss included.
-		__( 'Power consumption estimates two figures: load draw (the CPU at about 55% of its maximum turbo/boost power, 45% for AMD X3D chips, + GPU TDP + the PSU Calculator’s allowance for RAM, drives, fans and motherboard) and idle draw (CPU and GPU at about 15% of TDP, the rest of the system at about 30% of its allowance). Each is divided by a typical PSU efficiency (88% under load, 80% at idle) to get the draw from the wall, then multiplied by your gaming and idle hours per day and your electricity rate.', 'computingskill' ),
+		__( 'Power consumption estimates two figures: load draw (the CPU at about 55% of its maximum turbo/boost power, 45% for AMD X3D chips, + the GPU at about 90% of its board power + the PSU Calculator’s allowance for RAM, drives, fans and motherboard) and idle draw (the CPU at about 15% of TDP, the GPU at about 5W plus 5% of its board power, the rest of the system at about 30% of its allowance). Each is divided by a typical PSU efficiency (88% under load, 80% at idle) to get the draw from the wall, then multiplied by your gaming and idle hours per day and your electricity rate.', 'computingskill' ),
 		$content
 	);
 

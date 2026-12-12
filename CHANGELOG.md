@@ -2,6 +2,15 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.75 (13 Dec 2026) — P3: deepen the top pages + calibration
+Plan: audit/2026-12-12/gsc-bing-recovery-plan.md (P3 = S2/R2, CALC-03, CALC-07), handoff P3-deepen-winners.md (project files).
+- New inc/p3-deepen.php: a "Formula, sources and worked examples" box (before "Important Limitations") on the 8 pages that ranked: storage, resolution, GPU power, CPU power, SSD TBW, SSD lifespan, upload time, PC compatibility. Formula in plain words, worked examples computed from the same numbers as the tools, 2-3 named sources with links. `cs_p3_own_pc_data()` holds Ali's own readings for a "From Ali's own PC" block; empty until he sends them (no "tested" claims without his data).
+- GPU idle watts: 15% of board power -> 5W + 5% (`gpuIdleWatts()` in calculators.js, PHP mirror `cs_p3_gpu_idle()`). Reviews: GamersNexus RTX 5090 FE 46W, RTX 4090 28-29W; TechPowerUp RTX 5090 about 30W (old formula: 86W / 68W). Used by the GPU Power and PC Power calculators, the GPU table and example builds (inc/aeo.php), methodology texts (aeo.php, bottleneck.php).
+- PC Power page worked example (inc/calculator-pages.php) still used the RTX 4070 at 200W; now 180W (P1) and the new idle: 352W / 61W from the wall, $5.57 a month (matches the tool). GPU Power page: "gaming well below 320W" sentence swapped for the 90% figure with a measured example.
+- CALC-03: CPU scores checked against TechSpot CPU-scaling results (5600, 7600, 12400F vs 5800X3D / 9800X3D): all within the 10-point margin, no score change. Bottleneck result gains a row "Frame rate each part allows here" (CPU and GPU FPS ceilings from `fpsCeilings()`), e.g. 5600 + RTX 5070 1080p = CPU about 110 FPS, GPU about 163 FPS (32%).
+- CALC-07: published esports results differ by more than 50% between tests, so no per-game multipliers yet (documented). Methodology gains "How the Scores Were Checked (December 2026)"; the transfer section now describes the realistic 80-90% range the tools show.
+- Dates: `CS_CALC_PAGES_REV` 2026-12-13-p3 (the 8 pages + PC power, bottleneck, methodology) re-dates and purges those pages only.
+
 ## 1.0.74 (12 Dec 2026) — P2 follow-up: graphics card and Facebook
 - Author (inc/author.php, Ali's own info 12 Dec): PC table gains "Graphics card: AMD Radeon R7 250, 2GB DDR3"; profiles gain Facebook (author page, About Us, Person sameAs). `CS_P2_AUTHOR_REV` p2b purges LiteSpeed once.
 

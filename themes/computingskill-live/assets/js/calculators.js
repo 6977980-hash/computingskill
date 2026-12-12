@@ -1269,6 +1269,13 @@
 
 	var BN_SEV_WORD = { mild: 'Mild', noticeable: 'Noticeable', severe: 'Severe' };
 
+	// P3 (Dec 2026, CALC-03): the two frame-rate ceilings behind the %.
+	function bnFpsText( cpu, gpu, res, preset, game ) {
+		var c = fpsCeilings( cpu, gpu, res, BN_PRESET_FACTOR[ preset ] ? preset : 'high', BN_GAME_PROFILE[ game ] ? game : 'aaa' );
+		var kind = { aaa: 'typical AAA game', esports: 'typical esports game', 'cpu-heavy': 'typical CPU-heavy game' }[ BN_GAME_PROFILE[ game ] ? game : 'aaa' ];
+		return 'CPU about ' + Math.round( c.cpu ) + ' FPS, GPU about ' + Math.round( c.gpu ) + ' FPS (average FPS, ' + kind + ')';
+	}
+
 	// "23%" or "60%+" when the real value is above the cap (audit 1.4).
 	function bnPct( r ) {
 		return r.percent + ( r.capped ? '%+' : '%' );
@@ -1367,6 +1374,9 @@
 			var rows = [
 				[ r.component === 'gpu' ? 'CPU headroom' : 'Estimated CPU bottleneck', r.component === 'gpu' ? bnPct( r ) + ' (GPU-limited, normal)' : bnPct( r ) + ( r.component === 'cpu' ? ' (' + BN_SEV_WORD[ r.severity ] + ')' : ' (balanced)' ) ],
 				[ 'Likely limiting part', r.component === 'balanced' ? 'Balanced' : ( r.component === 'cpu' ? cpu.name : gpu.name ) ],
+				// P3 (Dec 2026, CALC-03): the % next to the frame rates it comes
+				// from, same ceilings as the FPS Calculator (fpsCeilings()).
+				[ 'Frame rate each part allows here', bnFpsText( cpu, gpu, v.resolution, v.preset, v.gametype ) ],
 				[ '1080p', bnLabel( all[ '1080p' ] ) ],
 				[ '1440p', bnLabel( all[ '1440p' ] ) ],
 				[ '4K', bnLabel( all[ '4k' ] ) ]
@@ -1412,6 +1422,15 @@
 	var GPU_GAMING_SHARE = 0.9;
 	function gpuGamingWatts( g ) {
 		return Math.round( g.tdp_w * GPU_GAMING_SHARE );
+	}
+	// P3 (Dec 2026): GPU idle was 15% of board power, which put an RTX 4090
+	// at 68W and an RTX 5090 at 86W on the desktop. Reviews measure far less:
+	// GamersNexus RTX 5090 FE 46W and RTX 4090 28-29W, TechPowerUp RTX 5090
+	// about 30W, RX 9070 XT owners around 15W on one monitor. 5W plus 5% of
+	// board power lands inside those (4060 11W, 4080 21W, 4090 28W, 5090 34W).
+	// PHP mirror: cs_p3_gpu_idle() in inc/p3-deepen.php.
+	function gpuIdleWatts( g ) {
+		return Math.round( 5 + g.tdp_w * 0.05 );
 	}
 	function cpuGamingWatts( c ) {
 		return ( c.max_power_w || c.tdp_w ) * ( /X3D/.test( c.name ) ? CPU_GAMING_SHARE_X3D : CPU_GAMING_SHARE );
@@ -1499,9 +1518,10 @@
 			// stick, 6W per drive, 3W per fan, 50W motherboard and misc.).
 			// Load: the CPU's gaming draw (cpuGamingWatts(), D5) and the GPU's
 			// gaming draw (gpuGamingWatts(), ~90% of board power, P1); the PSU Calculator uses the CPU's full
-			// turbo peak because a PSU must carry the peak. Idle: CPU and GPU
-			// at ~15% of TDP, the same idle factor as the CPU/GPU Power
-			// Consumption calculators, and the rest at ~30% of its allowance.
+			// turbo peak because a PSU must carry the peak. Idle: the CPU
+			// at ~15% of TDP and the GPU at gpuIdleWatts() (P3), the same idle
+			// figures as the CPU/GPU Power Consumption calculators, and the rest
+			// at ~30% of its allowance.
 			// D5 (audit 1.19): the parts' draw is then divided by the PSU's
 			// efficiency to get the draw from the wall, which is what the bill
 			// counts: ~88% under gaming load (between 80+ Bronze and Gold at
@@ -1509,7 +1529,8 @@
 			var rest = ( v.ramSticks * 5 ) + ( v.storageDrives * 6 ) + ( v.fans * 3 ) + 50;
 			var gpuGaming = gpuGamingWatts( gpu );
 			var loadDc = cpu.gaming + gpuGaming + rest;
-			var idleDc = ( cpu.tdp + gpu.tdp_w ) * 0.15 + rest * 0.3;
+			// P3 (Dec 2026): GPU idle from gpuIdleWatts(), the CPU still ~15% of TDP.
+			var idleDc = cpu.tdp * 0.15 + gpuIdleWatts( gpu ) + rest * 0.3;
 			var loadW = loadDc / PSU_EFF_LOAD;
 			var idleW = idleDc / PSU_EFF_IDLE;
 			var dailyKwh = ( loadW * v.hoursPerDay + idleW * v.idleHours ) / 1000;
@@ -2610,7 +2631,7 @@
 			fields: [
 				{ id: 'part', type: 'select-hardware', source: source, label: source === 'cpu' ? 'CPU' : 'GPU' },
 				{ id: 'load', type: 'select', label: 'Typical load', default: 'gaming', options: [
-					{ value: 'idle', label: 'Idle / light use (~15%)' }, { value: 'gaming', label: 'cpu' === source ? 'Gaming / normal use' : 'Gaming / normal use (~90%)' }, { value: 'full', label: 'cpu' === source ? 'Full load / benchmark (~100%+ boost)' : 'Full load / benchmark (100% board power)' }
+					{ value: 'idle', label: 'cpu' === source ? 'Idle / light use (~15%)' : 'Idle / light use (5W + 5%)' }, { value: 'gaming', label: 'cpu' === source ? 'Gaming / normal use' : 'Gaming / normal use (~90%)' }, { value: 'full', label: 'cpu' === source ? 'Full load / benchmark (~100%+ boost)' : 'Full load / benchmark (100% board power)' }
 				] }
 			],
 			compute: function ( v, hw ) {
@@ -2636,6 +2657,8 @@
 					watts = cpuGamingWatts( part );
 				} else if ( 'gaming' === v.load ) {
 					watts = gpuGamingWatts( part );
+				} else if ( 'idle' === v.load && 'gpu' === source ) {
+					watts = gpuIdleWatts( part );
 				} else {
 					var factor = { idle: 0.15, full: 1 }[ v.load ];
 					watts = part.tdp_w * factor;
@@ -2647,7 +2670,7 @@
 				if ( 'full' === v.load && 'cpu' === source && part.max_power_w ) {
 					rows.push( [ 'Manufacturer’s max turbo/boost power spec', part.max_power_w + 'W' ] );
 				}
-				return resultBlock( 'At ' + v.load + ' load, the ' + part.name + ' draws roughly <strong>' + fmt( watts, 0 ) + 'W</strong>.', rows, 'cpu' === source ? 'idle is about 15% of the rated TDP; gaming is about 55% of the manufacturer’s max turbo/boost power (45% for X3D chips), and full load uses that max power. Real draw depends on board power limits, cooling and the game or workload.' : 'idle is about 15% and gaming about 90% of the rated board power, and full load is the board power itself. Millisecond power spikes can briefly go above it, which is why the PSU Calculator adds headroom. Real draw depends on the card model, power limits and the game.' );
+				return resultBlock( 'At ' + v.load + ' load, the ' + part.name + ' draws roughly <strong>' + fmt( watts, 0 ) + 'W</strong>.', rows, 'cpu' === source ? 'idle is about 15% of the rated TDP; gaming is about 55% of the manufacturer’s max turbo/boost power (45% for X3D chips), and full load uses that max power. Real draw depends on board power limits, cooling and the game or workload.' : 'idle is about 5W plus 5% of the rated board power (close to review measurements), gaming about 90% of it, and full load is the board power itself. Millisecond power spikes can briefly go above it, which is why the PSU Calculator adds headroom. Real draw depends on the card model, power limits and the game.' );
 			}
 		};
 	}

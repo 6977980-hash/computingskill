@@ -59,6 +59,7 @@ require_once CS_THEME_DIR . '/inc/a11y.php';
 require_once CS_THEME_DIR . '/inc/u2-text.php';
 require_once CS_THEME_DIR . '/inc/p1-accuracy.php';
 require_once CS_THEME_DIR . '/inc/p2-author-page.php';
+require_once CS_THEME_DIR . '/inc/p3-deepen.php';
 require_once CS_THEME_DIR . '/inc/u4-nav.php';
 require_once CS_THEME_DIR . '/inc/r1-index-policy.php';
 require_once CS_THEME_DIR . '/inc/r3-ads-indexnow.php';

@@ -320,3 +320,9 @@ html { scroll-padding-top: var(--cs-header-offset, 141px); }
 .cs-author-role { color: var(--cs-text-muted); }
 .cs-author-links a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .cs-author-pc th { text-align: left; white-space: nowrap; }
+
+/* P3 (Dec 2026): formula, sources and worked examples box on the top pages. */
+.cs-p3-method { border: 1px solid var(--cs-border, rgba(127,127,127,.25)); border-left: 4px solid var(--cs-primary); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+.cs-p3-method h3 { margin-top: 0; }
+.cs-p3-method ul { margin-bottom: .75rem; }
+.cs-p3-method .cs-calc-sources { font-size: 0.9rem; color: var(--cs-text-muted); margin-bottom: 0; }
