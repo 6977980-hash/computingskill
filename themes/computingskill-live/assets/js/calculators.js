@@ -533,6 +533,12 @@
 			return { value: input.checked };
 		}
 
+		// P1 (Dec 2026, CALC-09): a number box holding text (e.g. "12a")
+		// reports an empty value, which used to read as "is required".
+		if ( input.validity && input.validity.badInput ) {
+			throw { msg: '"' + field.label + '" must be a number.' };
+		}
+
 		var raw = input.value.trim();
 
 		if ( raw === '' ) {
@@ -1162,7 +1168,7 @@
 			html += '</tbody></table>';
 		}
 		if ( disclaimer !== false ) {
-			html += '<p class="cs-disclaimer"><strong>Estimate only:</strong> ' + ( disclaimer || 'this is a simplified model to guide your decision, not a lab-measured result. Real-world numbers vary by brand, drivers, cooling and workload.' ) + '</p>';
+			html += '<p class="cs-disclaimer"><strong>Estimate only:</strong> ' + ( disclaimer || 'this is a simplified estimate to guide your decision, not a measurement.' ) + '</p>';
 		}
 		html += '</div>';
 		return html;
@@ -1200,7 +1206,7 @@
 	// The GPU VRAM Calculator's minimums (CS_DEFS.vram "base"; low = medium).
 	var BN_VRAM_NEED = {
 		'1080p': { low: 6, medium: 6, high: 6, ultra: 8 },
-		'1440p': { low: 6, medium: 6, high: 8, ultra: 10 },
+		'1440p': { low: 8, medium: 8, high: 10, ultra: 12 }, // P1 (Dec 2026, CALC-10)
 		'4k': { low: 8, medium: 8, high: 12, ultra: 14 }
 	};
 	var BN_NARROW_BUS = { '1080p': 1.0, '1440p': 0.96, '4k': 0.92 };
@@ -1398,6 +1404,15 @@
 	// Power Consumption calculators.
 	var CPU_GAMING_SHARE = 0.55;
 	var CPU_GAMING_SHARE_X3D = 0.45;
+	// P1 (Dec 2026, audit CALC-01): one GPU gaming figure for every tool.
+	// Reviews measure modern cards close to their rated board power in
+	// demanding games (RX 9070 XT, 304W TBP: ~300-320W in Tom's Hardware and
+	// KitGuru gaming tests), so ~90% of TBP is a fair average across games.
+	// Used by the GPU Power, PC Power and any other GPU gaming-watts figure.
+	var GPU_GAMING_SHARE = 0.9;
+	function gpuGamingWatts( g ) {
+		return Math.round( g.tdp_w * GPU_GAMING_SHARE );
+	}
 	function cpuGamingWatts( c ) {
 		return ( c.max_power_w || c.tdp_w ) * ( /X3D/.test( c.name ) ? CPU_GAMING_SHARE_X3D : CPU_GAMING_SHARE );
 	}
@@ -1482,8 +1497,8 @@
 			// Oct 2026: separate idle and load figures, as the page describes.
 			// Rest of system = the PSU Calculator's own allowance (5W per RAM
 			// stick, 6W per drive, 3W per fan, 50W motherboard and misc.).
-			// Load: the CPU's gaming draw (cpuGamingWatts(), D5) and the GPU at
-			// its rated board power; the PSU Calculator uses the CPU's full
+			// Load: the CPU's gaming draw (cpuGamingWatts(), D5) and the GPU's
+			// gaming draw (gpuGamingWatts(), ~90% of board power, P1); the PSU Calculator uses the CPU's full
 			// turbo peak because a PSU must carry the peak. Idle: CPU and GPU
 			// at ~15% of TDP, the same idle factor as the CPU/GPU Power
 			// Consumption calculators, and the rest at ~30% of its allowance.
@@ -1492,7 +1507,8 @@
 			// counts: ~88% under gaming load (between 80+ Bronze and Gold at
 			// 40-60% load) and ~80% at idle, where PSUs are least efficient.
 			var rest = ( v.ramSticks * 5 ) + ( v.storageDrives * 6 ) + ( v.fans * 3 ) + 50;
-			var loadDc = cpu.gaming + gpu.tdp_w + rest;
+			var gpuGaming = gpuGamingWatts( gpu );
+			var loadDc = cpu.gaming + gpuGaming + rest;
 			var idleDc = ( cpu.tdp + gpu.tdp_w ) * 0.15 + rest * 0.3;
 			var loadW = loadDc / PSU_EFF_LOAD;
 			var idleW = idleDc / PSU_EFF_IDLE;
@@ -1503,7 +1519,7 @@
 			var rows = [
 				[ 'Estimated draw from the wall while gaming', fmt( loadW, 0 ) + 'W' ],
 				[ 'Estimated draw from the wall at idle / light use', fmt( idleW, 0 ) + 'W' ],
-				[ 'Parts’ own draw while gaming (before PSU loss)', fmt( loadDc, 0 ) + 'W, incl. ' + ( cpu.custom ? 'your CPU' : 'the ' + cpu.name ) + ' at about ' + fmt( cpu.gaming, 0 ) + 'W and the ' + gpu.name + ' at ' + gpu.tdp_w + 'W' ],
+				[ 'Parts’ own draw while gaming (before PSU loss)', fmt( loadDc, 0 ) + 'W, incl. ' + ( cpu.custom ? 'your CPU' : 'the ' + cpu.name ) + ' at about ' + fmt( cpu.gaming, 0 ) + 'W and the ' + gpu.name + ' at about ' + gpuGaming + 'W (~90% of its ' + gpu.tdp_w + 'W board power)' ],
 				[ 'Daily energy use', fmt( dailyKwh, 2 ) + ' kWh' ],
 				[ 'Estimated daily cost', '$' + fmtMoney( dailyCost ) ],
 				[ 'Estimated monthly cost (30 days)', '$' + fmtMoney( monthlyCost ) ],
@@ -1950,24 +1966,39 @@
 			] }
 		],
 		compute: function ( v ) {
-			var base = { basic: 8, gaming: 16, streaming: 16, creation: 32, dev: 16, heavy: 32 }[ v.usage ];
-			var add = { low: 0, medium: 4, high: 8 }[ v.multitasking ];
-			var recommended = base + add;
+			// P1 (Dec 2026, audit CALC-02): the old base + 4/8 GB then "next
+			// kit up" turned gaming with a moderate number of apps into "at
+			// least 32GB", which disagreed with the RAM guide. Each use case
+			// now has a minimum (runs, with some swapping in heavy titles)
+			// and a recommended kit (comfortable with the usual background
+			// apps), the same figures as the RAM guide's "RAM by Use Case"
+			// table and the table in inc/aeo.php. "A lot, all the time" moves the recommended kit up one
+			// size; the minimum never moves.
+			var need = {
+				basic: [ 8, 16 ], gaming: [ 16, 32 ], streaming: [ 16, 32 ],
+				creation: [ 16, 32 ], dev: [ 16, 32 ], heavy: [ 32, 64 ]
+			}[ v.usage ];
 			var kits = [ 8, 16, 32, 64, 128 ];
-			var suggestedKit = kits.find( function ( k ) { return k >= recommended; } ) || 128;
-			// Sep 2026 audit: the raw intermediate figure (e.g. "20 GB") used
-			// to be shown as "Recommended RAM" next to the real answer
-			// ("32 GB kit"), which read as two conflicting recommendations —
-			// RAM isn't sold in 20 GB kits. Only the purchasable kit size is
-			// shown now.
+			var minimum = need[ 0 ];
+			var recommended = need[ 1 ];
+			if ( 'high' === v.multitasking ) {
+				recommended = Math.min( 64, kits[ kits.indexOf( recommended ) + 1 ] ); // 64GB cap: past that it is a workstation question, not a RAM guideline.
+			}
+			// U1 (U-53): an 8GB kit is one 8GB stick or 2 × 4GB, and 4GB DDR5
+			// sticks aren't made, so 8GB is shown as one stick with 16GB
+			// (2 × 8GB) as the dual-channel step up.
+			function setup( kit ) {
+				return 8 === kit ? '1 × 8 GB stick, or 16 GB (2 × 8 GB) for dual channel and headroom' : ( kit / 2 ) + ' GB × 2 sticks (dual channel)';
+			}
 			var rows = [
-				[ 'Recommended RAM (kit size)', suggestedKit + ' GB' ],
-				// U1 (U-53): an 8GB kit is one 8GB stick or 2 × 4GB, and 4GB DDR5
-				// sticks aren't made, so 8GB is shown as one stick with 16GB
-				// (2 × 8GB) as the dual-channel step up.
-				[ 'Typical setup', suggestedKit === 8 ? '1 × 8 GB stick, or 16 GB (2 × 8 GB) for dual channel and headroom' : ( suggestedKit / 2 ) + ' GB × 2 sticks (dual channel)' ]
+				[ 'Minimum RAM', minimum + ' GB' ],
+				[ 'Recommended RAM (kit size)', recommended + ' GB' ],
+				[ 'Typical setup (recommended)', setup( recommended ) ]
 			];
-			return resultBlock( 'We recommend at least <strong>' + suggestedKit + 'GB</strong> of RAM for this use case.', rows, 'a general guideline for each use case, not measured memory use. Some games, mods and large projects need more.' );
+			var headline = minimum === recommended
+				? 'Minimum and recommended: <strong>' + recommended + 'GB</strong> of RAM for this use case.'
+				: 'Minimum <strong>' + minimum + 'GB</strong>, recommended <strong>' + recommended + 'GB</strong> of RAM for this use case.';
+			return resultBlock( headline, rows, 'a general guideline for each use case, not measured memory use. The minimum runs the task; the recommended size leaves room for background apps and newer software. Some games, mods and large projects need more.' );
 		}
 	};
 
@@ -2397,7 +2428,9 @@
 			// commonly list 6-8GB as their minimum, so the floor is 6GB at
 			// every 1080p setting. Keep in sync with BN_VRAM_NEED above,
 			// cs_bottleneck_vram_need() and the combo VRAM FAQ.
-			var base = { '1080p': { medium: 6, high: 6, ultra: 8 }, '1440p': { medium: 6, high: 8, ultra: 10 }, '4k': { medium: 8, high: 12, ultra: 14 } };
+			// P1 (Dec 2026, audit CALC-10): 1440p was 6/8/10GB; 2026 games
+			// and reviews put 8GB cards short at 1440p high, so 8/10/12GB.
+			var base = { '1080p': { medium: 6, high: 6, ultra: 8 }, '1440p': { medium: 8, high: 10, ultra: 12 }, '4k': { medium: 8, high: 12, ultra: 14 } };
 			var needed = base[ v.resolution ][ v.quality ];
 			// U1 (Oct 2026, U-08): the minimum is what these settings need today.
 			// Ray tracing and "hold up for 3+ years" used to be added to the
@@ -2577,7 +2610,7 @@
 			fields: [
 				{ id: 'part', type: 'select-hardware', source: source, label: source === 'cpu' ? 'CPU' : 'GPU' },
 				{ id: 'load', type: 'select', label: 'Typical load', default: 'gaming', options: [
-					{ value: 'idle', label: 'Idle / light use (~15%)' }, { value: 'gaming', label: 'cpu' === source ? 'Gaming / normal use' : 'Gaming / normal use (~70%)' }, { value: 'full', label: 'Full load / benchmark (~100%+ boost)' }
+					{ value: 'idle', label: 'Idle / light use (~15%)' }, { value: 'gaming', label: 'cpu' === source ? 'Gaming / normal use' : 'Gaming / normal use (~90%)' }, { value: 'full', label: 'cpu' === source ? 'Full load / benchmark (~100%+ boost)' : 'Full load / benchmark (100% board power)' }
 				] }
 			],
 			compute: function ( v, hw ) {
@@ -2590,17 +2623,21 @@
 				// above the "Processor Base Power" (tdp_w) — e.g. i9-13900K:
 				// 125W base vs 253W max turbo, not ~135W. Real, sourced
 				// max_power_w figures (see data/hardware-data.php) now drive
-				// "full load" for CPUs. GPUs keep the tdp_w * 1.08 estimate,
-				// since a GPU's tdp_w already represents near-peak board
-				// power rather than a separate lower "base" rating.
+				// "full load" for CPUs. GPUs: P1 (Dec 2026, CALC-01) gaming is
+				// gpuGamingWatts() (~90% of board power, same as the PC Power
+				// Calculator) and full load is the board power itself (the old
+				// +8% is gone; millisecond spikes above TBP are handled by the
+				// PSU Calculator's headroom, not by the average draw).
 				if ( 'full' === v.load && 'cpu' === source && part.max_power_w ) {
 					watts = part.max_power_w;
 				} else if ( 'gaming' === v.load && 'cpu' === source ) {
 					// D5 (audit 1.19): same gaming figure as the PC Power
 					// Consumption Calculator.
 					watts = cpuGamingWatts( part );
+				} else if ( 'gaming' === v.load ) {
+					watts = gpuGamingWatts( part );
 				} else {
-					var factor = { idle: 0.15, gaming: 0.7, full: 1.08 }[ v.load ];
+					var factor = { idle: 0.15, full: 1 }[ v.load ];
 					watts = part.tdp_w * factor;
 				}
 				var rows = [
@@ -2610,7 +2647,7 @@
 				if ( 'full' === v.load && 'cpu' === source && part.max_power_w ) {
 					rows.push( [ 'Manufacturer’s max turbo/boost power spec', part.max_power_w + 'W' ] );
 				}
-				return resultBlock( 'At ' + v.load + ' load, the ' + part.name + ' draws roughly <strong>' + fmt( watts, 0 ) + 'W</strong>.', rows, 'cpu' === source ? 'idle is about 15% of the rated TDP; gaming is about 55% of the manufacturer’s max turbo/boost power (45% for X3D chips), and full load uses that max power. Real draw depends on board power limits, cooling and the game or workload.' : 'idle and gaming are shares of the rated board power, and full load adds about 8% for boost spikes. Real draw depends on the card model, power limits and the game.' );
+				return resultBlock( 'At ' + v.load + ' load, the ' + part.name + ' draws roughly <strong>' + fmt( watts, 0 ) + 'W</strong>.', rows, 'cpu' === source ? 'idle is about 15% of the rated TDP; gaming is about 55% of the manufacturer’s max turbo/boost power (45% for X3D chips), and full load uses that max power. Real draw depends on board power limits, cooling and the game or workload.' : 'idle is about 15% and gaming about 90% of the rated board power, and full load is the board power itself. Millisecond power spikes can briefly go above it, which is why the PSU Calculator adds headroom. Real draw depends on the card model, power limits and the game.' );
 			}
 		};
 	}
@@ -2682,11 +2719,14 @@
 	CS_DEFS.storage = {
 		fields: [
 			{ id: 'fileSizeMb', type: 'number', label: 'Average file size (MB)', default: 500, min: 0.01, max: 1000000 },
-			{ id: 'fileCount', type: 'number', label: 'Number of files', default: 100, min: 1, max: 10000000 },
+			{ id: 'fileCount', type: 'number', label: 'Number of files', default: 100, min: 1, max: 10000000, step: 1, integer: true },
 			{ id: 'driveCapacityGb', type: 'number', label: 'Drive capacity (GB)', default: 1000, min: 1, max: 200000 },
 			{ id: 'usedGb', type: 'number', label: 'Already used on drive (GB)', default: 0, min: 0, max: 200000, required: false }
 		],
 		compute: function ( v ) {
+			if ( v.usedGb > v.driveCapacityGb ) {
+				throw { msg: '"Already used on drive (GB)" cannot be more than the drive capacity.' };
+			}
 			var neededGb = ( v.fileSizeMb * v.fileCount ) / 1000;
 			var remaining = v.driveCapacityGb - v.usedGb - neededGb;
 			var rows = [
@@ -2694,7 +2734,7 @@
 				[ 'Remaining after copy', fmt( remaining, 2 ) + ' GB' ]
 			];
 			var headline = remaining >= 0 ? 'This will fit, with <strong>' + fmt( remaining, 2 ) + 'GB</strong> free afterward.' : 'This will <strong>not fit</strong> — you are short by ' + fmt( Math.abs( remaining ), 2 ) + 'GB.';
-			return resultBlock( headline, rows );
+			return resultBlock( headline, rows, 'sizes use 1 GB = 1,000 MB, as drive makers do. Windows shows sizes in binary units (GiB), so a drive looks smaller there, and the file system itself uses some space.' );
 		}
 	};
 
@@ -2861,7 +2901,7 @@
 			var megabits = v.amount * ( { MB: 8, GB: 8000, TB: 8000000 }[ v.unit ] );
 			var seconds = v.time * ( { seconds: 1, minutes: 60, hours: 3600 }[ v.timeUnit ] );
 			var mbps = megabits / seconds;
-			return resultBlock( 'Required bandwidth: <strong>' + fmt( mbps, 2 ) + ' Mbps</strong>', [ [ 'Mbps', fmt( mbps, 2 ) ], [ 'MB/s', fmt( mbps / 8, 2 ) ] ] );
+			return resultBlock( 'Required bandwidth: <strong>' + fmt( mbps, 2 ) + ' Mbps</strong>', [ [ 'Mbps', fmt( mbps, 2 ) ], [ 'MB/s', fmt( mbps / 8, 2 ) ] ], 'this is the raw data rate. Real throughput is lower because of protocol overhead (TCP/IP, Wi-Fi), so plan on 10-20% more than this figure.' );
 		}
 	};
 
@@ -2870,7 +2910,8 @@
 		fields: [
 			{ id: 'streamingHours', type: 'number', label: 'Video streaming (hours/day)', default: 2, min: 0, max: 24, required: false, blankValue: 0 },
 			{ id: 'streamingQuality', type: 'select', label: 'Streaming quality', default: 'hd', options: [ { value: 'sd', label: 'SD' }, { value: 'hd', label: 'HD' }, { value: '4k', label: '4K' } ] },
-			{ id: 'browsingHours', type: 'number', label: 'Browsing / social media (hours/day)', default: 2, min: 0, max: 24, required: false, blankValue: 0 },
+			{ id: 'browsingHours', type: 'number', label: 'Web browsing, no video (hours/day)', default: 2, min: 0, max: 24, required: false, blankValue: 0 },
+			{ id: 'socialHours', type: 'number', label: 'Social video apps: TikTok, Reels, Shorts (hours/day)', default: 1, min: 0, max: 24, required: false, blankValue: 0 },
 			{ id: 'gamingHours', type: 'number', label: 'Online gaming (hours/day)', default: 1, min: 0, max: 24, required: false, blankValue: 0 },
 			{ id: 'callHours', type: 'number', label: 'Video calls (hours/day)', default: 0.5, min: 0, max: 24, required: false, blankValue: 0 }
 		],
@@ -2887,11 +2928,17 @@
 			// about 1.1GB/h, matching the page's worked example.
 			// E4 (FUN-02): a cleared field counts as 0 hours (blankValue), not
 			// its default, so an all-blank form is an error, not 201.6 GB.
-			if ( v.streamingHours + v.browsingHours + v.gamingHours + v.callHours <= 0 ) {
+			// P1 (Dec 2026, CALC-05): browsing was one 0.06 GB/h figure for
+			// "browsing / social media", far below what short-video feeds use.
+			// Web browsing without video: ~0.1 GB/h (image-heavy pages and
+			// ads). Social video apps: ~0.8 GB/h at default quality (StarHub's
+			// app data guide lists TikTok at ~840 MB/h; WhistleOut measured
+			// Reels at ~1.2 GB/h and TikTok ~25% lower).
+			if ( v.streamingHours + v.browsingHours + v.socialHours + v.gamingHours + v.callHours <= 0 ) {
 				throw { msg: 'Enter the hours per day for at least one activity.' };
 			}
 			var streamRate = { sd: 1.0, hd: 3.0, '4k': 7.0 }[ v.streamingQuality ];
-			var dailyGb = ( v.streamingHours * streamRate ) + ( v.browsingHours * 0.06 ) + ( v.gamingHours * 0.1 ) + ( v.callHours * 1.0 );
+			var dailyGb = ( v.streamingHours * streamRate ) + ( v.browsingHours * 0.1 ) + ( v.socialHours * 0.8 ) + ( v.gamingHours * 0.1 ) + ( v.callHours * 1.0 );
 			var monthlyGb = dailyGb * 30;
 			var rows = [ [ 'Estimated daily usage', fmt( dailyGb, 2 ) + ' GB' ], [ 'Estimated monthly usage', fmt( monthlyGb, 1 ) + ' GB' ] ];
 			return resultBlock( 'Estimated monthly data usage: <strong>' + fmt( monthlyGb, 1 ) + ' GB</strong>', rows, 'based on typical published per-hour data rates for each activity — your actual usage depends on the specific apps and settings you use.' );
@@ -2918,7 +2965,7 @@
 		],
 		compute: function ( v ) {
 			var dpi = v.width / v.printWidth;
-			return resultBlock( 'Print resolution: <strong>' + fmt( dpi, 0 ) + ' DPI</strong>', [ [ 'DPI', fmt( dpi, 0 ) ], [ 'Good for print?', dpi >= 300 ? 'Yes — 300 DPI+ is standard for sharp prints.' : 'May look soft — 300 DPI+ is recommended for photo-quality prints.' ] ] );
+			return resultBlock( 'Print resolution: <strong>' + fmt( dpi, 0 ) + ' DPI</strong>', [ [ 'DPI', fmt( dpi, 0 ) ], [ 'Good for print?', dpi >= 300 ? 'Yes — 300 DPI+ is standard for sharp prints.' : 'May look soft — 300 DPI+ is recommended for photo-quality prints.' ] ], '300 DPI suits prints viewed up close, such as photos and documents. Posters and banners seen from a few feet away look sharp at much lower DPI.' );
 		}
 	};
 

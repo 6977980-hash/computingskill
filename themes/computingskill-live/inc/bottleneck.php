@@ -100,7 +100,7 @@ function cs_bottleneck_game_profiles() {
 function cs_bottleneck_vram_need() {
 	return array(
 		'1080p' => array( 'low' => 6, 'medium' => 6, 'high' => 6, 'ultra' => 8 ), // D5: 1080p floor 6GB (audit 1.21).
-		'1440p' => array( 'low' => 6, 'medium' => 6, 'high' => 8, 'ultra' => 10 ),
+		'1440p' => array( 'low' => 8, 'medium' => 8, 'high' => 10, 'ultra' => 12 ), // P1 (Dec 2026, CALC-10).
 		'4k'    => array( 'low' => 8, 'medium' => 8, 'high' => 12, 'ultra' => 14 ),
 	);
 }
@@ -542,7 +542,7 @@ function cs_methodology_engine_text( $content ) {
 	if ( 'gpu-vram-calculator' === $slug ) {
 		return preg_replace(
 			'#The calculator starts from a 1440p rasterization baseline[^<]*?for the same settings\.#u',
-			__( 'The calculator starts from its 1440p high-texture baseline of 8GB (frame buffers, high-resolution textures and typical open-world asset streaming), then adds 2GB for ray tracing (BVH structures and denoising buffers), so it recommends at least 10GB of VRAM, with 12GB as the comfortable figure. That is why the GeForce RTX 4060’s 8GB of GDDR6 falls short for ray-traced 1440p gaming, while the GeForce RTX 4070’s 12GB of GDDR6X has comfortable headroom for the same settings.', 'computingskill' ),
+			__( 'The calculator’s 1440p high-texture minimum is 10GB (frame buffers, high-resolution textures and typical open-world asset streaming in 2026 games). Ray tracing (BVH structures and denoising buffers) adds about 2GB on top, so with it on the calculator recommends 12GB. That is why the GeForce RTX 4060’s 8GB of GDDR6 falls short at 1440p high, while the GeForce RTX 4070’s 12GB of GDDR6X has the headroom for ray-traced 1440p gaming.', 'computingskill' ),
 			$content
 		);
 	}

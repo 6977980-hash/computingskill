@@ -21,9 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Share of board power a GPU draws while gaming (same ~70% as the calculator). */
+/** Share of board power a GPU draws while gaming (same ~90% as the calculator, P1 Dec 2026). */
 function cs_g1_gaming_share() {
-	return 0.7;
+	return 0.9;
 }
 
 /** Hours of gaming a day used in the electricity table. */
@@ -69,7 +69,7 @@ function cs_g1_sections( $slug ) {
 			$more  = '<h2>' . esc_html__( 'GPU Electricity Cost per Month', 'computingskill' ) . '</h2>';
 			$more .= '<p>' . esc_html( sprintf(
 				/* translators: %d: hours a day */
-				__( 'Cost = watts × hours ÷ 1,000 × your price per kWh. The table assumes %d hours of gaming a day for 30 days, with the card drawing about 70%% of its board power, the same gaming estimate the calculator uses. Prices of $0.15 and $0.30 per kWh cover most US and European tariffs; use the price on your own bill for an exact figure.', 'computingskill' ),
+				__( 'Cost = watts × hours ÷ 1,000 × your price per kWh. The table assumes %d hours of gaming a day for 30 days, with the card drawing about 90%% of its board power, the same gaming estimate the calculator uses. Prices of $0.15 and $0.30 per kWh cover most US and European tariffs; use the price on your own bill for an exact figure.', 'computingskill' ),
 				cs_g1_hours_per_day()
 			) ) . '</p>';
 			$more .= cs_k1_table(

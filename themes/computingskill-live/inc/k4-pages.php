@@ -113,11 +113,12 @@ function cs_k4_vram_section() {
 	);
 
 	$html .= '<p>' . esc_html( sprintf(
-		/* translators: 1: 1440p ultra loss %, 2: 4K high loss %, 3: 4K ultra loss % */
-		__( 'At 1080p and at 1440p high, 8GB covers the target and the two versions are level. At 1440p ultra the 8GB models fall about %1$s%% behind, and at 4K about %2$s%% (high) to %3$s%% (ultra). Average FPS is only part of it: when a game runs out of VRAM, the first signs are usually stutter, textures loading late or the game lowering texture quality on its own. Ray tracing and frame generation add to VRAM use, so they push an 8GB card past its limit sooner.', 'computingskill' ),
+		/* translators: 1: 1440p ultra loss %, 2: 4K high loss %, 3: 4K ultra loss %, 4: 1440p high loss % */
+		__( 'At 1080p, 8GB covers the target and the two versions are level. At 1440p the 8GB models fall about %4$s%% behind at high and %1$s%% at ultra, and at 4K about %2$s%% (high) to %3$s%% (ultra). Average FPS is only part of it: when a game runs out of VRAM, the first signs are usually stutter, textures loading late or the game lowering texture quality on its own. Ray tracing and frame generation add to VRAM use, so they push an 8GB card past its limit sooner.', 'computingskill' ),
 		cs_k4_loss_range( '1440p', 'ultra' ),
 		cs_k4_loss_range( '4k', 'high' ),
-		cs_k4_loss_range( '4k', 'ultra' )
+		cs_k4_loss_range( '4k', 'ultra' ),
+		cs_k4_loss_range( '1440p', 'high' )
 	) ) . '</p>';
 	$html .= '<p>' . wp_kses_post( sprintf(
 		/* translators: 1: comparison link, 2: VRAM calculator link, 3: RTX 5060 vs 5060 Ti link */
@@ -141,19 +142,21 @@ function cs_k4_extra_faqs() {
 			'slugs' => array( 'how-much-vram-do-i-need' ),
 			'q'     => __( 'Should I buy the RTX 5060 Ti 8GB or 16GB?', 'computingskill' ),
 			'a'     => sprintf(
-				/* translators: 1: 1440p ultra loss %, 2: 4K high loss % */
-				__( 'Both use the same chip, so at 1080p and 1440p high they perform the same in our estimates. The 16GB model pulls ahead once a game needs more than 8GB: about %1$s%% at 1440p ultra and %2$s%% at 4K high, and more with ray tracing, where an 8GB card also tends to stutter. For 1080p the 8GB model is enough; for 1440p or keeping the card for years, get 16GB.', 'computingskill' ),
+				/* translators: 1: 1440p ultra loss %, 2: 4K high loss %, 3: 1440p high loss % */
+				__( 'Both use the same chip, so at 1080p they perform the same in our estimates. The 16GB model pulls ahead once a game needs more than 8GB: about %3$s%% at 1440p high, %1$s%% at 1440p ultra and %2$s%% at 4K high, and more with ray tracing, where an 8GB card also tends to stutter. For 1080p the 8GB model is enough; for 1440p or keeping the card for years, get 16GB.', 'computingskill' ),
 				cs_k4_loss( 'rtx-5060-ti', '1440p', 'ultra' ),
-				cs_k4_loss( 'rtx-5060-ti', '4k', 'high' )
+				cs_k4_loss( 'rtx-5060-ti', '4k', 'high' ),
+				cs_k4_loss( 'rtx-5060-ti', '1440p', 'high' )
 			),
 		),
 		array(
 			'slugs' => array( 'how-much-vram-do-i-need' ),
 			'q'     => __( 'Is the RX 9060 XT 8GB enough?', 'computingskill' ),
 			'a'     => sprintf(
-				/* translators: %s: 1440p ultra loss % */
-				__( 'For 1080p, yes: it uses the same 32 compute units and 128-bit GDDR6 memory as the 16GB model and matches it at 1080p and 1440p high in our estimates. At 1440p ultra it falls about %s%% behind, and further at 4K or with ray tracing, so for 1440p gaming the 16GB model is the safer buy.', 'computingskill' ),
-				cs_k4_loss( 'rx-9060-xt', '1440p', 'ultra' )
+				/* translators: 1: 1440p ultra loss %, 2: 1440p high loss % */
+				__( 'For 1080p, yes: it uses the same 32 compute units and 128-bit GDDR6 memory as the 16GB model and matches it at 1080p in our estimates. At 1440p it falls about %2$s%% behind at high and %1$s%% at ultra, and further at 4K or with ray tracing, so for 1440p gaming the 16GB model is the safer buy.', 'computingskill' ),
+				cs_k4_loss( 'rx-9060-xt', '1440p', 'ultra' ),
+				cs_k4_loss( 'rx-9060-xt', '1440p', 'high' )
 			),
 		),
 	);

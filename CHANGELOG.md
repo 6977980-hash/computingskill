@@ -2,6 +2,16 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.71 (12 Dec 2026) — P1: calculator accuracy (12 Dec audit)
+Audit: audit/2026-12-12/site-audit-2026-12-12.md, handoff P1-tool-accuracy.md (project files).
+- CALC-01 GPU gaming watts: one helper `gpuGamingWatts()` (assets/js/calculators.js) = ~90% of board power (was 70% on GPU Power, 100% on PC Power). GPU Power and PC Power now show the same GPU figure (RX 9070 XT: 274W). GPU "full load" = board power (the +8% is gone; the note says millisecond spikes can go higher, which the PSU Calculator's headroom covers). Same share in inc/aeo.php (GPU table, example builds, methodology), inc/g1-pages.php (cost table), inc/seo-compat.php (description), inc/calculator-pages.php (PC Power page text).
+- CALC-02 RAM Calculator: "Minimum X GB, recommended Y GB" per use (basic 8/16, gaming 16/32, streaming 16/32, editing 16/32, dev 16/32, VMs 32/64; "a lot open" moves recommended up one kit, max 64). Matches the RAM guide; its gaming row now says 16GB / 32GB (inc/u2-text.php swap). AEO table in inc/aeo.php follows.
+- CALC-10 VRAM 1440p minimums 6/8/10 -> 8/10/12GB (medium/high/ultra) in CS_DEFS.vram, BN_VRAM_NEED and `cs_bottleneck_vram_need()`; texts in bottleneck-content.php, part-pages.php, aeo.php, k4-pages.php (8GB vs 16GB table + FAQs), VRAM calculator page. Comfortable 1440p figure stays 12GB (site guides and tier list). 8GB cards now lose 10% at 1440p high in the bottleneck/FPS engines.
+- CALC-04 per-tool notes for Bandwidth (protocol overhead), DPI (viewing distance) and Storage (GB vs GiB); default note is neutral.
+- CALC-05 Data usage: "Web browsing, no video" 0.1 GB/h + new "Social video apps" 0.8 GB/h (was one 0.06 GB/h field).
+- CALC-06 Storage: file count must be whole; used space cannot exceed capacity. CALC-09: text typed into a number box says "must be a number".
+- Dates: `CS_CALC_PAGES_REV` 2026-12-12-p1 (13 changed pages); new inc/p1-accuracy.php `CS_P1_TOUCH_REV` dates the generated posts whose VRAM text/1440p numbers changed (combos, part pages, games, GPU comparisons with a <12GB card, GPU tier list) and purges LiteSpeed once.
+
 ## 1.0.70 (4 Dec 2026) — Batch 2: upgrade before/after, titles, RAM claims
 - PC Upgrade Calculator (assets/js/calculators.js `upgradeFpsAt()`): for gaming goals, a "One change at a time" table: your PC now vs the first suggested GPU and/or same-socket CPU, each with the estimated FPS range (FPS Calculator formula, typical AAA, high, no upscaling; numbers match the FPS Calculator), the likely limiting part and the GPU maker's PSU advice, with a link to the PSU Calculator. Ranking logic unchanged.
 - Titles (`cs_title_overrides()`, inc/seo-compat.php): /fps-calculator/ and /pc-upgrade-calculator/ were "{Name} - Computing Skill". Hypothesis titles; recheck in GSC.

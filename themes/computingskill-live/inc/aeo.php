@@ -386,7 +386,7 @@ function cs_aeo_reference_data( $type ) {
 				$c    = cs_aeo_cpu_power( $cpus[ $p[0] ] );
 				$g    = $gpus[ $p[1] ];
 				$rest = 2 * 5 + 2 * 6 + 3 * 3 + 50;
-				$load = ( $c['gaming'] + $g['tdp_w'] + $rest ) / 0.88;
+				$load = ( $c['gaming'] + round( $g['tdp_w'] * 0.9 ) + $rest ) / 0.88; // P1: GPU at ~90% of board power, as calculators.js gpuGamingWatts().
 				$idle = ( ( $c['tdp'] + $g['tdp_w'] ) * 0.15 + $rest * 0.3 ) / 0.8;
 				$cost = ( $load * 3 + $idle * 3 ) / 1000 * 0.15 * 30;
 				$rows[] = array( $e( cs_aeo_short( $cpus[ $p[0] ] ) . ' + ' . cs_aeo_short( $g ) ), round( $load ) . 'W', round( $idle ) . 'W', '$' . cs_aeo_num( $cost, 2 ) );
@@ -441,13 +441,13 @@ function cs_aeo_reference_data( $type ) {
 		case 'gpu-power':
 			$rows = array();
 			foreach ( cs_aeo_pick( $gpus, array( 'rtx-4060', 'rtx-5060-ti', 'rtx-4070-super', 'rx-7800-xt', 'rx-9070-xt', 'rtx-5080', 'rtx-4090', 'rtx-5090' ) ) as $g ) {
-				$rows[] = array( $e( cs_aeo_short( $g ) ), (int) $g['tdp_w'] . 'W', round( $g['tdp_w'] * 0.15 ) . 'W', round( $g['tdp_w'] * 0.7 ) . 'W', round( $g['tdp_w'] * 1.08 ) . 'W' );
+				$rows[] = array( $e( cs_aeo_short( $g ) ), (int) $g['tdp_w'] . 'W', round( $g['tdp_w'] * 0.15 ) . 'W', round( $g['tdp_w'] * 0.9 ) . 'W', (int) $g['tdp_w'] . 'W' );
 			}
 			return array(
 				'title' => __( 'Estimated GPU power draw', 'computingskill' ),
 				'head'  => array( __( 'GPU', 'computingskill' ), __( 'Board power', 'computingskill' ), __( 'Idle', 'computingskill' ), __( 'Gaming', 'computingskill' ), __( 'Full load', 'computingskill' ) ),
 				'rows'  => $rows,
-				'note'  => __( 'Idle is about 15% of rated board power, gaming about 70%, full load about 108% for boost spikes.', 'computingskill' ),
+				'note'  => __( 'Idle is about 15% of rated board power, gaming about 90%, full load the board power itself (brief millisecond spikes can go higher, which the PSU Calculator’s headroom covers).', 'computingskill' ),
 			);
 
 		case 'vram':
@@ -465,24 +465,26 @@ function cs_aeo_reference_data( $type ) {
 			);
 
 		case 'ram':
-			$uses = array( 'basic' => array( __( 'Web browsing / office work', 'computingskill' ), 8 ), 'gaming' => array( __( 'Gaming', 'computingskill' ), 16 ), 'streaming' => array( __( 'Gaming + streaming/recording', 'computingskill' ), 16 ), 'creation' => array( __( 'Video/photo editing', 'computingskill' ), 32 ), 'dev' => array( __( 'Programming / development', 'computingskill' ), 16 ), 'heavy' => array( __( 'Virtual machines / heavy multitasking', 'computingskill' ), 32 ) );
-			$kit  = function ( $gb ) {
-				foreach ( array( 8, 16, 32, 64, 128 ) as $k ) {
-					if ( $k >= $gb ) {
-						return $k;
-					}
-				}
-				return 128;
-			};
+			// P1 (Dec 2026, CALC-02): minimum and recommended per use, the same
+			// figures as the RAM Calculator (calculators.js CS_DEFS.ram) and
+			// the RAM guide; "a lot open" moves the recommended kit up one size.
+			$uses = array(
+				array( __( 'Web browsing / office work', 'computingskill' ), 8, 16 ),
+				array( __( 'Gaming', 'computingskill' ), 16, 32 ),
+				array( __( 'Gaming + streaming/recording', 'computingskill' ), 16, 32 ),
+				array( __( 'Video/photo editing', 'computingskill' ), 16, 32 ),
+				array( __( 'Programming / development', 'computingskill' ), 16, 32 ),
+				array( __( 'Virtual machines / heavy multitasking', 'computingskill' ), 32, 64 ),
+			);
 			$rows = array();
 			foreach ( $uses as $u ) {
-				$rows[] = array( $e( $u[0] ), $kit( $u[1] ) . 'GB', $kit( $u[1] + 4 ) . 'GB', $kit( $u[1] + 8 ) . 'GB' );
+				$rows[] = array( $e( $u[0] ), $u[1] . 'GB', $u[2] . 'GB', min( 64, $u[2] * 2 ) . 'GB' );
 			}
 			return array(
-				'title' => __( 'Recommended RAM kit by use', 'computingskill' ),
-				'head'  => array( __( 'Main use', 'computingskill' ), __( 'A few apps open', 'computingskill' ), __( 'A moderate amount', 'computingskill' ), __( 'A lot, all the time', 'computingskill' ) ),
+				'title' => __( 'Minimum and recommended RAM by use', 'computingskill' ),
+				'head'  => array( __( 'Main use', 'computingskill' ), __( 'Minimum', 'computingskill' ), __( 'Recommended', 'computingskill' ), __( 'Recommended with a lot open all the time', 'computingskill' ) ),
 				'rows'  => $rows,
-				'note'  => __( 'Kit sizes as sold (two sticks for dual channel). A general guideline, not measured memory use.', 'computingskill' ),
+				'note'  => __( 'Kit sizes as sold (two sticks for dual channel). The minimum runs the task; the recommended size leaves room for background apps and newer software. A general guideline, not measured memory use.', 'computingskill' ),
 			);
 
 		case 'compatibility':
@@ -641,7 +643,7 @@ function cs_aeo_reference_data( $type ) {
 			);
 
 		case 'data-usage':
-			$rates = array( __( 'Video streaming, SD', 'computingskill' ) => 1.0, __( 'Video streaming, HD', 'computingskill' ) => 3.0, __( 'Video streaming, 4K', 'computingskill' ) => 7.0, __( 'Video calls (720p)', 'computingskill' ) => 1.0, __( 'Online gaming', 'computingskill' ) => 0.1, __( 'Browsing / social media', 'computingskill' ) => 0.06 );
+			$rates = array( __( 'Video streaming, SD', 'computingskill' ) => 1.0, __( 'Video streaming, HD', 'computingskill' ) => 3.0, __( 'Video streaming, 4K', 'computingskill' ) => 7.0, __( 'Video calls (720p)', 'computingskill' ) => 1.0, __( 'Online gaming', 'computingskill' ) => 0.1, __( 'Web browsing (no video)', 'computingskill' ) => 0.1, __( 'Social video apps (TikTok, Reels, Shorts)', 'computingskill' ) => 0.8 );
 			$rows  = array();
 			foreach ( $rates as $label => $gbh ) {
 				$rows[] = array( $e( $label ), cs_aeo_num( $gbh, 2 ) . ' GB', cs_aeo_num( $gbh * 30, 1 ) . ' GB' );
@@ -650,7 +652,7 @@ function cs_aeo_reference_data( $type ) {
 				'title' => __( 'Data used per activity', 'computingskill' ),
 				'head'  => array( __( 'Activity', 'computingskill' ), __( 'Per hour', 'computingskill' ), __( 'Per month at 1 hour a day', 'computingskill' ) ),
 				'rows'  => $rows,
-				'note'  => __( 'Streaming rates are Netflix’s published figures; game downloads and updates are not included in online gaming.', 'computingskill' ),
+				'note'  => __( 'Streaming rates are Netflix’s published figures; social video is about 0.8 GB per hour at default quality (operator app-data guides and WhistleOut’s tests put TikTok and Reels at about 0.8-1.2 GB per hour). Game downloads and updates are not included in online gaming.', 'computingskill' ),
 			);
 
 		case 'ppi':
@@ -805,16 +807,16 @@ function cs_aeo_methodology_sections() {
 		'm-part-performance'   => array( __( 'CPU and GPU Performance Calculators, and the Tier Lists', 'computingskill' ), sprintf( __( 'The CPU Performance Calculator labels a CPU’s gaming score by where the chip sits for gamers: High-end 80 or more, Upper mid-range 70–79, Mid-range 60–69, Budget below 60, and shows it as a share of the fastest gaming CPU we list. The GPU Performance Calculator shows the card’s score (RTX 4090 = 100) and its tier label from our hardware data, which names the resolution it is built for. Cores, clocks, VRAM, bus width, TDP and the maker’s recommended PSU are published specs. The GPU tier list uses the PC Upgrade Calculator’s targets as its lines (S 85+, A %3$d+, B %2$d+, C %1$d+, D below) and the CPU tier list the same lines as the CPU Performance Calculator (S 85+, A 80+, B 70+, C 60+); their FPS columns use the FPS Calculator formula above.', 'computingskill' ), (int) $t['1080p'], (int) $t['1440p'], (int) $t['4k'] ) ),
 		'm-upgrade'            => array( __( 'PC Upgrade Calculator', 'computingskill' ), sprintf( __( 'Lists upgrades biggest gain first. The GPU is flagged when its score is under the target for your goal (1080p %1$d, 1440p %2$d, 4K %3$d, creative work 55), ranked by how far below it is in percent. For gaming, the CPU is flagged when the bottleneck engine shows a CPU bottleneck of 15%% or more at your target resolution (typical AAA game, high settings); for creative work, when its score is under 59. A hard disk as the main drive ranks at 30, RAM at 8GB or less at 40 and under 16GB at 20.', 'computingskill' ), (int) $t['1080p'], (int) $t['1440p'], (int) $t['4k'] ) ),
 		'm-compatibility'      => array( __( 'PC Compatibility Checker', 'computingskill' ), __( 'Each check is a published platform rule: the CPU’s socket against the board’s; the memory each socket takes (AM4 and LGA 1200 DDR4 only, AM5 and LGA 1851 DDR5 only, LGA 1700 either, one type per board); BIOS needs by chipset generation from AMD’s and Intel’s CPU support lists; board size against the case; cooler height and GPU length against the case’s limits; the PSU against the PSU Calculator’s sum for the picked CPU and GPU with its default extras; and a 16-pin 12V-2x6 GPU plug against the PSU’s cables. Checks left on “Not sure” are skipped.', 'computingskill' ) ),
-		'm-vram'               => array( __( 'GPU VRAM Calculator', 'computingskill' ), __( 'Minimum VRAM starts from a baseline per resolution and texture quality (1080p 6/6/8GB for medium/high/ultra, 1440p 6/8/10GB, 4K 8/12/14GB), then adds 2GB for ray tracing and 2GB to hold up for three or more years. The comfortable figure is the larger of the minimum and 8GB at 1080p, 12GB at 1440p or 16GB at 4K, rounded up to a size cards ship with. The cards listed are those in our data with at least that much VRAM. The bottleneck engine uses the same minimums.', 'computingskill' ) ),
+		'm-vram'               => array( __( 'GPU VRAM Calculator', 'computingskill' ), __( 'Minimum VRAM starts from a baseline per resolution and texture quality (1080p 6/6/8GB for medium/high/ultra, 1440p 8/10/12GB, 4K 8/12/14GB). Ray tracing and holding up for three or more years each add 2GB to the recommended figure, not the minimum. The recommended (comfortable) figure is the larger of the minimum plus those extras and 8GB at 1080p, 12GB at 1440p or 16GB at 4K, rounded up to a size cards ship with. The cards listed are those in our data with at least that much VRAM. The bottleneck engine uses the same minimums.', 'computingskill' ) ),
 		'm-cooling'            => array( __( 'PC Cooling Calculator', 'computingskill' ), __( 'Uses the CPU’s maximum turbo/boost power, not its base TDP, as its heat. Up to 120W without overclocking: a single-tower air cooler; up to 200W: a large dual-tower air cooler or 240mm AIO; above that: a 280–360mm AIO or a top dual-tower cooler. Case fans step up with the combined CPU and GPU heat (plus 30W when overclocking) at 350W and 550W, with counts set per case size.', 'computingskill' ) ),
-		'm-part-power'         => array( __( 'CPU and GPU Power Consumption Calculators', 'computingskill' ), __( 'Idle is about 15% of the rated TDP. Gaming: a CPU at about 55% of its maximum turbo/boost power (45% for X3D chips, whose cache keeps clocks and power lower), a GPU at about 70% of its board power. Full load: a CPU at the maker’s maximum turbo/boost power spec, a GPU at its board power plus about 8% for boost spikes.', 'computingskill' ) ),
+		'm-part-power'         => array( __( 'CPU and GPU Power Consumption Calculators', 'computingskill' ), __( 'Idle is about 15% of the rated TDP. Gaming: a CPU at about 55% of its maximum turbo/boost power (45% for X3D chips, whose cache keeps clocks and power lower), a GPU at about 90% of its board power, close to what reviews measure in demanding games. Full load: a CPU at the maker’s maximum turbo/boost power spec, a GPU at its board power (brief millisecond spikes can go above it, which is why the PSU Calculator adds headroom).', 'computingskill' ) ),
 		'm-ssd'                => array( __( 'SSD Lifespan and SSD TBW Calculators', 'computingskill' ), __( 'Lifespan in years = TBW × 1,000 ÷ (GB written per day × 365). TBW and DWPD convert with the relationship drive makers publish: DWPD = TBW × 1,000 ÷ (365 × warranty years × capacity in GB), so TBW = DWPD × capacity × 365 × years ÷ 1,000 (Kingston’s SSD endurance guide). Both are warranty ratings, not a failure point.', 'computingskill' ) ),
 		'm-storage'            => array( __( 'Storage Calculator', 'computingskill' ), __( 'Space needed = average file size × number of files, in decimal units (1GB = 1,000MB); space left = drive capacity − space already used − space needed.', 'computingskill' ) ),
 		'm-storage-converter'  => array( __( 'Data Storage Converter', 'computingskill' ), __( 'Decimal units step by 1,000 (KB, MB, GB, as drive makers count). Binary units step by 1,024 and are shown with their IEC names (KiB, MiB, GiB), as Windows counts. 1 byte = 8 bits.', 'computingskill' ) ),
 		'm-transfer'           => array( __( 'Download, Upload and File Transfer Time Calculators', 'computingskill' ), __( 'Time = file size in MB ÷ speed in MB/s, with Mbps ÷ 8 = MB/s and 1GB = 1,000MB. Download and upload results are the theoretical best case; real transfers usually run 10–20% slower. The File Transfer Time Calculator uses each interface’s usable data rate after line encoding (USB 2.0 53MB/s, USB 3.2 Gen 1 500MB/s, Gen 2 1,212MB/s, Gen 2x2 2,424MB/s, SATA III 600MB/s, PCIe 3.0 x4 3,938MB/s, PCIe 4.0 x4 7,877MB/s, 1/2.5/10 Gigabit Ethernet 125/312.5/1,250MB/s) times a real-world factor of 100%, 80% or 50%.', 'computingskill' ) ),
 		'm-mbps'               => array( __( 'Mbps and MB/s Converters', 'computingskill' ), __( 'MB/s = Mbps ÷ 8 and Mbps = MB/s × 8, because a byte is 8 bits.', 'computingskill' ) ),
 		'm-bandwidth'          => array( __( 'Bandwidth Calculator', 'computingskill' ), __( 'Required Mbps = data in megabits (1MB = 8 megabits, 1GB = 8,000) ÷ time in seconds; MB/s is that ÷ 8.', 'computingskill' ) ),
-		'm-data-usage'         => array( __( 'Internet Data Usage Calculator', 'computingskill' ), __( 'Daily GB = streaming hours × 1 (SD), 3 (HD) or 7 (4K) GB per hour, Netflix’s published rates, + browsing hours × 0.06 + online gaming hours × 0.1 + video call hours × 1.0 (a 720p call). Monthly = daily × 30.', 'computingskill' ) ),
+		'm-data-usage'         => array( __( 'Internet Data Usage Calculator', 'computingskill' ), __( 'Daily GB = streaming hours × 1 (SD), 3 (HD) or 7 (4K) GB per hour, Netflix’s published rates, + web browsing hours × 0.1 + social video app hours (TikTok, Reels, Shorts) × 0.8, typical of operator and WhistleOut measurements, + online gaming hours × 0.1 + video call hours × 1.0 (a 720p call). Monthly = daily × 30.', 'computingskill' ) ),
 		'm-density'            => array( __( 'PPI and DPI Calculators', 'computingskill' ), __( 'PPI = √(width² + height²) in pixels ÷ the diagonal in inches, labelled standard under 100, sharp 100–149, high density 150–299 and very high 300 or more. Print DPI = image width in pixels ÷ print width in inches; 300 DPI or more is the usual mark for photo-quality prints.', 'computingskill' ) ),
 		'm-screen-size'        => array( __( 'Monitor Size Calculator', 'computingskill' ), __( 'Width = diagonal × ratio width ÷ √(ratio width² + ratio height²), and height the same with the ratio height; × 2.54 gives centimetres.', 'computingskill' ) ),
 		'm-aspect'             => array( __( 'Aspect Ratio and Resolution Calculators', 'computingskill' ), __( 'Width and height are divided by their greatest common divisor for the exact ratio, then the closest common ratio (1:1, 5:4, 4:3, 3:2, 16:10, 16:9, 21:9, 32:9) is named when it is within 3%, marked ≈ when it is not exact. The Resolution Calculator adds megapixels (width × height ÷ 1,000,000) and the standard name of common sizes.', 'computingskill' ) ),

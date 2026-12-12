@@ -653,7 +653,7 @@ function cs_pp_gpu_html( $slug, $gpu ) {
 	$html .= '<h2>' . esc_html( sprintf( __( 'Is %1$dGB of VRAM Enough on the %2$s?', 'computingskill' ), (int) $gpu['vram_gb'], $name ) ) . '</h2>';
 	$html .= '<p>' . esc_html( cs_pp_vram_sentence( $gpu ) ) . ' ' . sprintf(
 		/* translators: %s: link */
-		esc_html__( 'The rule is the %s’s minimum for each resolution and texture level (1080p: 6GB at high, 8GB at ultra; 1440p: 8GB / 10GB; 4K: 12GB / 14GB). Short on VRAM, a game stutters or swaps textures rather than simply losing frames.', 'computingskill' ),
+		esc_html__( 'The rule is the %s’s minimum for each resolution and texture level (1080p: 6GB at high, 8GB at ultra; 1440p: 10GB / 12GB; 4K: 12GB / 14GB). Short on VRAM, a game stutters or swaps textures rather than simply losing frames.', 'computingskill' ),
 		cs_tl_link( 'gpu-vram-calculator', __( 'GPU VRAM Calculator', 'computingskill' ) )
 	) . '</p>';
 
