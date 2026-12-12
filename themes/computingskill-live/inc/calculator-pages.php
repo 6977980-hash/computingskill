@@ -258,11 +258,11 @@ function cs_calculator_page_fixes() {
 		'pc-power-consumption-calculator' => array(
 			array(
 				'combining baseline draw from the motherboard', 'near-TDP draw under load',
-				__( 'combining baseline draw from the motherboard, RAM, storage, and fans with the CPU’s typical gaming draw and the GPU’s rated board power, then adding the power supply’s own efficiency loss', 'computingskill' ),
+				__( 'combining baseline draw from the motherboard, RAM, storage, and fans with the CPU’s and GPU’s typical gaming draw, then adding the power supply’s own efficiency loss', 'computingskill' ),
 			),
 			array(
 				'Load power is estimated by taking the CPU and GPU close to their rated TDP figures', 'baseline system draw on top.',
-				__( 'Load power takes the GPU at its rated board power and the CPU at its typical gaming draw: about 55% of the manufacturer’s maximum turbo/boost power, or 45% for AMD X3D chips, which run cooler in games. That is closer to review measurements than the rated TDP, which over-states X3D chips and under-states unlocked Intel K chips. The same baseline system draw is added on top. Both figures are then divided by the power supply’s efficiency (about 88% under gaming load and 80% at idle), because the wall socket, and your bill, pays for the PSU’s losses too.', 'computingskill' ),
+				__( 'Load power takes the GPU at about 90% of its rated board power (close to what reviews measure in demanding games) and the CPU at its typical gaming draw: about 55% of the manufacturer’s maximum turbo/boost power, or 45% for AMD X3D chips, which run cooler in games. That is closer to review measurements than the rated TDP, which over-states X3D chips and under-states unlocked Intel K chips. The same baseline system draw is added on top. Both figures are then divided by the power supply’s efficiency (about 88% under gaming load and 80% at idle), because the wall socket, and your bill, pays for the PSU’s losses too.', 'computingskill' ),
 			),
 			array(
 				'Consider a system idling around', 'higher-power build.',
@@ -318,7 +318,7 @@ function cs_calculator_page_fixes() {
 		'gpu-vram-calculator' => array(
 			array(
 				'The calculator starts from its 1440p high-texture baseline of 8GB', 'for the same settings.',
-				__( 'The calculator starts from its 1440p high-texture minimum of 8GB (frame buffers, high-resolution textures and typical open-world asset streaming). Ray tracing (BVH structures and denoising buffers) adds about 2GB, so with it on the calculator recommends 10GB or more, and 12GB as the comfortable figure. That is why the GeForce RTX 4060’s 8GB of GDDR6 is tight for ray-traced 1440p gaming, while the GeForce RTX 4070’s 12GB of GDDR6X has comfortable headroom for the same settings.', 'computingskill' ),
+				__( 'The calculator’s 1440p high-texture minimum is 10GB (frame buffers, high-resolution textures and typical open-world asset streaming in 2026 games). Ray tracing (BVH structures and denoising buffers) adds about 2GB on top, so with it on the calculator recommends 12GB. That is why the GeForce RTX 4060’s 8GB of GDDR6 falls short at 1440p high, while the GeForce RTX 4070’s 12GB of GDDR6X has the headroom for ray-traced 1440p gaming.', 'computingskill' ),
 			),
 		),
 	);
@@ -368,22 +368,29 @@ function cs_page_text_swap( $content, $list ) {
  * list only the pages that changed.
  */
 if ( ! defined( 'CS_CALC_PAGES_REV' ) ) {
-	define( 'CS_CALC_PAGES_REV', '2026-11-01-g1' );
+	define( 'CS_CALC_PAGES_REV', '2026-12-12-p1' );
 }
 
 function cs_calc_pages_changed() {
 	return array(
-		// G1 (inc/g1-pages.php): new sections and FAQ. U4 follow-up
-		// (/bottleneck/), U4, U3, U2, U1, K4, K3, K2, K1, D2, D3, D5 and D10
-		// ran with earlier revs; their pages are dated.
+		// P1 (12 Dec 2026 audit, tool accuracy): GPU gaming watts (~90% of
+		// board power), RAM minimum/recommended, 1440p VRAM minimums,
+		// per-tool disclaimers, social video data. G1, U4 follow-up, U4, U3,
+		// U2, U1, K4, K3, K2, K1, D2, D3, D5 and D10 ran with earlier revs;
+		// their pages are dated. Generated posts: inc/p1-accuracy.php.
 		'gpu-power-consumption-calculator',
+		'pc-power-consumption-calculator',
+		'ram-calculator',
+		'how-much-ram-do-i-need',
+		'gpu-vram-calculator',
+		'how-much-vram-do-i-need',
+		'pc-bottleneck-calculator',
+		'fps-calculator',
 		'bandwidth-calculator',
-		'resolution-calculator',
-		'ssd-tbw-calculator',
-		'ssd-lifespan-calculator',
+		'dpi-calculator',
 		'storage-calculator',
-		'upload-time-calculator',
-		'1080p-vs-1440p-vs-4k',
+		'internet-data-usage-calculator',
+		'methodology',
 	);
 }
 

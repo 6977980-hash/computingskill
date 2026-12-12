@@ -369,7 +369,7 @@ function cs_bottleneck_faq_items( $cpu_slug, $cpu, $gpu, $results ) {
 		}
 	}
 	$a = sprintf(
-		__( 'Our GPU VRAM Calculator’s guideline is about 6GB at 1080p, 8GB at 1440p and 12GB at 4K for high textures, 2GB more for ultra, and about 2GB more again for ray tracing.', 'computingskill' )
+		__( 'Our GPU VRAM Calculator’s guideline is about 6GB at 1080p, 10GB at 1440p and 12GB at 4K for high textures, 2GB more for ultra, and about 2GB more again for ray tracing.', 'computingskill' )
 	);
 	if ( count( $ultra ) === 3 ) {
 		$a .= ' ' . sprintf( __( 'The %1$s’s %2$dGB covers ultra textures at all three resolutions.', 'computingskill' ), $gpu['name'], $vram );

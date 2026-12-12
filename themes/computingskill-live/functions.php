@@ -57,6 +57,7 @@ require_once CS_THEME_DIR . '/inc/g1-pages.php';
 require_once CS_THEME_DIR . '/inc/gta6-page.php';
 require_once CS_THEME_DIR . '/inc/a11y.php';
 require_once CS_THEME_DIR . '/inc/u2-text.php';
+require_once CS_THEME_DIR . '/inc/p1-accuracy.php';
 require_once CS_THEME_DIR . '/inc/u4-nav.php';
 require_once CS_THEME_DIR . '/inc/r1-index-policy.php';
 require_once CS_THEME_DIR . '/inc/r3-ads-indexnow.php';

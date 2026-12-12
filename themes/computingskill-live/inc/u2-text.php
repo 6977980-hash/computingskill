@@ -84,6 +84,13 @@ function cs_u2_page_fixes() {
 				'which noticeably helps GPU-bound', 'including gaming.',
 				__( 'which helps most in CPU-limited games and other memory-heavy work; when the graphics card is the limit, the gain is small.', 'computingskill' ),
 			),
+			// P1 (Dec 2026, CALC-02): the gaming row now gives one recommended
+			// size, the same as the RAM Calculator's default answer.
+			array(
+				'Most current titles are comfortable at 16GB', 'future titles',
+				__( '16GB runs most games; 32GB is the 2026 sweet spot for games plus Discord/browser and newer titles', 'computingskill' ),
+			),
+			array( '16-32GB', '16-32GB', '32GB' ),
 			array(
 				'A short 1080p project with a few clips', 'GB.',
 				__( 'A short 1080p project with a few clips is comfortable at 32GB, and very simple edits still run on 16GB.', 'computingskill' ),

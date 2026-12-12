@@ -416,7 +416,7 @@ function cs_page_description_overrides() {
 		// G1: the picks themselves, so the snippet answers the query.
 		'best-gpu-for-ryzen-5-5600' => __( 'Best GPU for a Ryzen 5 5600 or 5600X: RX 9060 XT 16GB or RTX 5060 at 1080p, RTX 5070 or RX 9070 at 1440p, with no real bottleneck. 20 GPUs compared.', 'computingskill' ),
 		// G1 (inc/g1-pages.php).
-		'gpu-power-consumption-calculator' => __( 'How many watts does a GPU use? Idle, gaming (about 70% of board power) and full load, plus monthly electricity cost and how to size power for peak demand.', 'computingskill' ),
+		'gpu-power-consumption-calculator' => __( 'How many watts does a GPU use? Idle, gaming (about 90% of board power) and full load, plus monthly electricity cost and how to size power for peak demand.', 'computingskill' ),
 		'1080p-vs-1440p-vs-4k' => __( '1080p is 2.1MP, 1440p 3.7MP and 4K 8.3MP, four times 1080p. See the visual difference, the GPU power each needs, the best monitor size and which to pick.', 'computingskill' ),
 		'pc-bottleneck-calculator' => __( 'Free bottleneck calculator: pick your CPU and GPU to see which part limits FPS at 1080p, 1440p and 4K, how much of the card goes unused, and what to upgrade.', 'computingskill' ),
 		'bandwidth-calculator' => __( 'How much bandwidth do you need? A 50GB backup in 8 hours needs about 14 Mbps. Calculate bandwidth from data and time, with the formula and an office example.', 'computingskill' ),
