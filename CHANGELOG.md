@@ -2,6 +2,11 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.77 (14 Dec 2026) — Dataset licence (GSC warning)
+
+- inc/tier-list.php: the Dataset JSON-LD on /gpu-tier-list/ and /cpu-tier-list/ (the only Dataset nodes on the site) gains `license` = /terms-of-use/ (its "Our content" section says how the scores may be reused). Fixes the GSC Dataset warning 'Missing field "license"' first seen 14 Dec 2026 on /gpu-tier-list/.
+- One-time CS_TL_LICENSE_REV job purges the two tier list URLs from LiteSpeed. No dateModified change (no visible change).
+
 ## 1.0.76 (12 Dec 2026) — P5: Bing click-through titles and descriptions
 
 - inc/seo-compat.php: new titles/descriptions matched to Bing WMT queries (3 months to 12 Dec) on /resolution-calculator/, /pc-compatibility-checker/, /gpu-power-consumption-calculator/, /storage-calculator/, /best-gpu-for-ryzen-5-5600/, plus /games/gta-5-enhanced/ (game pages now read per-slug overrides from cs_title_overrides() and cs_page_description_overrides()). /cpu-power-consumption-calculator/ unchanged (already 5% CTR).
