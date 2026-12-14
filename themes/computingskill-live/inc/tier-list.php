@@ -494,9 +494,31 @@ function cs_tl_dataset_schema( $graphs ) {
 		'author'        => array( '@id' => cs_site_author()['id'] ),
 		'dateModified'  => get_the_modified_date( 'c' ),
 		'isAccessibleForFree' => true,
+		// GSC Dataset warning 'Missing field "license"' (14 Dec 2026): the
+		// Terms of Use "Our content" section is the reuse licence for this data.
+		'license'       => home_url( '/terms-of-use/' ),
 		'keywords'      => $gpu ? array( 'GPU tier list', 'graphics card ranking', 'gaming GPU benchmark index' ) : array( 'CPU tier list', 'gaming CPU ranking' ),
 		'measurementTechnique' => __( 'Positioned from publicly reported review averages and manufacturer specifications; not ComputingSkill’s own benchmarks.', 'computingskill' ),
 	);
 	return $graphs;
 }
 add_filter( 'cs_schema_graphs', 'cs_tl_dataset_schema' );
+
+/**
+ * Dataset licence (14 Dec 2026): the schema changed in code, so no save_post
+ * fired. Once per CS_TL_LICENSE_REV, purge the cached tier list pages so
+ * Google sees the new JSON-LD. Dates are not touched (no visible change).
+ */
+if ( ! defined( 'CS_TL_LICENSE_REV' ) ) {
+	define( 'CS_TL_LICENSE_REV', '2026-12-14-license' );
+}
+function cs_tl_license_rev_run() {
+	if ( wp_installing() || get_option( 'cs_tl_license_rev' ) === CS_TL_LICENSE_REV ) {
+		return;
+	}
+	update_option( 'cs_tl_license_rev', CS_TL_LICENSE_REV, true );
+	foreach ( array_keys( cs_tier_pages() ) as $slug ) {
+		do_action( 'litespeed_purge_url', home_url( '/' . $slug . '/' ) );
+	}
+}
+add_action( 'init', 'cs_tl_license_rev_run', 45 );
