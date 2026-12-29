@@ -272,10 +272,10 @@ function cs_title_overrides() {
 		'methodology'               => __( 'Methodology: How Our PC Calculators Work', 'computingskill' ),
 		'ssd-vs-hdd'                => __( 'SSD vs HDD: Speed, Durability, Price & Which to Pick', 'computingskill' ),
 		// G1 (live GSC, 1 Nov 2026): page one with 0 clicks, so the title names the picks.
-		'best-gpu-for-ryzen-5-5600' => __( 'Best GPU for Ryzen 5 5600 (2026): Budget to No Bottleneck', 'computingskill' ),
+		/* translators: %d: current year (inc/year-rollover.php) */
+		'best-gpu-for-ryzen-5-5600' => sprintf( __( 'Best GPU for Ryzen 5 5600 (%d): Budget to No Bottleneck', 'computingskill' ), cs_site_year() ),
 		// New year (29 Dec 2026): the tier lists follow the site's year
-		// (inc/year-rollover.php). The Ryzen 5 5600 title above keeps 2026
-		// while GSC still shows "best gpu for ryzen 5 5600 2026" searches.
+		// (inc/year-rollover.php), like the Ryzen 5 5600 title above.
 		/* translators: %d: current year */
 		'gpu-tier-list'             => sprintf( __( 'GPU Tier List %d: Graphics Cards Ranked for Gaming', 'computingskill' ), cs_site_year() ),
 		/* translators: %d: current year */

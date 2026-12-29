@@ -12,16 +12,13 @@
  *     2026 audit, the December 2026 score check, GTA 6's 19 November 2026
  *     launch, "asset streaming in 2026 games" (what the VRAM minimum was
  *     measured on). These stay 2026 and are never touched here.
- *  3. Held titles: pages where people still search with "2026" in GSC
- *     (29 Dec 2026: "best gpu for ryzen 5 5600 2026", "best am4 build
- *     2026"). /best-gpu-for-ryzen-5-5600/ and /best-am4-cpu-for-gaming/
- *     keep 2026 in their titles and body until GSC shows 2027 searches;
- *     those strings are plain literals in inc/seo-compat.php and the post
- *     text, so nothing here changes them.
+ *  3. The two posts with the year in their title, /best-gpu-for-ryzen-5-5600/
+ *     and /best-am4-cpu-for-gaming/: Ali (29 Dec 2026) wants them on 2027
+ *     from 1 January too, even while GSC still shows "2026" searches.
  *
  * On the first request in a new year, cs_year_rollover() runs once:
- *  - the two tier list pages' stored titles (H1, schema headline) move to
- *    the new year,
+ *  - the stored titles (H1, schema headline) of the two tier lists and
+ *    the two posts above move to the new year,
  *  - the pages whose visible text changes that day get that day as their
  *    modified date (byline, schema dateModified and sitemap lastmod),
  *  - Rank Math's sitemap cache and the whole page cache are cleared, so
@@ -66,12 +63,25 @@ function cs_year_page_phrases() {
  * priority 8 like inc/u2-text.php, before shortcodes, so the FAQ schema
  * (built from the [cs_faq_item] text) gets the same question.
  */
+/** The same for published posts (slug => phrases with {year}). */
+function cs_year_post_phrases() {
+	return array(
+		'best-am4-cpu-for-gaming' => array(
+			'the best for gaming in {year}',
+			'Is AM4 still worth it in {year}?',
+		),
+	);
+}
+
 function cs_year_page_text( $content ) {
-	if ( ! is_singular( 'page' ) ) {
+	if ( is_singular( 'post' ) ) {
+		$phrases = cs_year_post_phrases();
+	} elseif ( is_singular( 'page' ) ) {
+		$phrases = cs_year_page_phrases();
+	} else {
 		return $content;
 	}
-	$slug    = get_post_field( 'post_name' );
-	$phrases = cs_year_page_phrases();
+	$slug = get_post_field( 'post_name' );
 	if ( empty( $phrases[ $slug ] ) ) {
 		return $content;
 	}
@@ -86,12 +96,24 @@ function cs_year_page_text( $content ) {
 }
 add_filter( 'the_content', 'cs_year_page_text', 8 );
 
-/** Pages whose visible text changes on 1 January (dated that day). */
+/**
+ * Pages and posts whose visible text changes on 1 January (dated that day).
+ * Slug => post type.
+ */
 function cs_year_rollover_slugs() {
-	return array_merge(
-		array( 'gpu-tier-list', 'cpu-tier-list', 'pc-build-cost-calculator' ),
-		array_keys( cs_year_page_phrases() )
-	);
+	$list = array( 'gpu-tier-list' => 'page', 'cpu-tier-list' => 'page', 'pc-build-cost-calculator' => 'page', 'best-gpu-for-ryzen-5-5600' => 'post' );
+	foreach ( array_keys( cs_year_page_phrases() ) as $slug ) {
+		$list[ $slug ] = 'page';
+	}
+	foreach ( array_keys( cs_year_post_phrases() ) as $slug ) {
+		$list[ $slug ] = 'post';
+	}
+	return $list;
+}
+
+/** Stored titles that carry the year: "Tier List 2026", "(2026)", "in 2026 (". */
+function cs_year_title( $title, $year ) {
+	return preg_replace( '/(Tier List |\(|\bin )20(?:2[5-9])(?=[\s:)])/', '${1}' . $year, $title, 1 );
 }
 
 function cs_year_rollover() {
@@ -110,8 +132,8 @@ function cs_year_rollover() {
 		return;
 	}
 	global $wpdb;
-	foreach ( cs_year_rollover_slugs() as $slug ) {
-		$page = get_page_by_path( $slug );
+	foreach ( cs_year_rollover_slugs() as $slug => $type ) {
+		$page = get_page_by_path( $slug, OBJECT, $type );
 		if ( ! $page || 'publish' !== $page->post_status ) {
 			continue;
 		}
@@ -119,9 +141,11 @@ function cs_year_rollover() {
 			'post_modified'     => current_time( 'mysql' ),
 			'post_modified_gmt' => current_time( 'mysql', true ),
 		);
-		// Tier list titles: "GPU Tier List 2026: ..." -> "GPU Tier List 2027: ...".
-		if ( preg_match( '/^(?:G|C)PU Tier List (20\d\d)\b/', $page->post_title, $m ) && (int) $m[1] < $year ) {
-			$data['post_title'] = preg_replace( '/Tier List 20\d\d\b/', 'Tier List ' . $year, $page->post_title, 1 );
+		// "GPU Tier List 2026: ..." / "Best AM4 CPU for Gaming (2026): ..." /
+		// "... 5600X in 2026 (Without Bottleneck)" -> the new year.
+		$title = cs_year_title( $page->post_title, $year );
+		if ( $title !== $page->post_title ) {
+			$data['post_title'] = $title;
 		}
 		// Direct update: wp_update_post() would add a revision for a date change.
 		$wpdb->update( $wpdb->posts, $data, array( 'ID' => $page->ID ) );

@@ -2,6 +2,10 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.79 (29 Dec 2026) — All year titles switch on 1 January
+
+- Ali (29 Dec): the 2026 wording moves to 2027 on 1 January even where people still search "2026". /best-gpu-for-ryzen-5-5600/ (Rank Math title via `cs_site_year()`, post title) and /best-am4-cpu-for-gaming/ (post title, two body phrases via `cs_year_post_phrases()`) now switch with the rest. `cs_year_rollover()` updates their stored titles and dates them that day (9 pages/posts in all). Real 2026 facts still stay 2026.
+
 ## 1.0.78 (29 Dec 2026) — New year wording (2026 -> 2027)
 
 - New inc/year-rollover.php: `cs_site_year()` (site timezone). "This year" wording now follows it, so it reads 2027 from 1 January with no push that day: tier list titles (Rank Math title in inc/seo-compat.php, creation titles in inc/tier-list.php), the RAM guide "2026 sweet spot" row (inc/u2-text.php), the build-cost FAQ (inc/extra-faq.php), and five database FAQ/text phrases on /how-much-ram-do-i-need/, /how-much-vram-do-i-need/ and /ram/ (`cs_year_page_text()`, priority 8, so FAQ schema matches).
