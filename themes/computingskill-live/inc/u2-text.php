@@ -88,7 +88,8 @@ function cs_u2_page_fixes() {
 			// size, the same as the RAM Calculator's default answer.
 			array(
 				'Most current titles are comfortable at 16GB', 'future titles',
-				__( '16GB runs most games; 32GB is the 2026 sweet spot for games plus Discord/browser and newer titles', 'computingskill' ),
+				/* translators: %d: current year (inc/year-rollover.php) */
+				sprintf( __( '16GB runs most games; 32GB is the %d sweet spot for games plus Discord/browser and newer titles', 'computingskill' ), cs_site_year() ),
 			),
 			array( '16-32GB', '16-32GB', '32GB' ),
 			array(

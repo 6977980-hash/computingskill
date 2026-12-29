@@ -73,7 +73,8 @@ function cs_extra_faq_base() {
 		),
 		array(
 			'slugs' => array( 'pc-build-cost-calculator' ),
-			'q'     => __( 'How much does it actually cost to build a gaming PC in 2026?', 'computingskill' ),
+			/* translators: %d: current year (inc/year-rollover.php) */
+			'q'     => sprintf( __( 'How much does it actually cost to build a gaming PC in %d?', 'computingskill' ), cs_site_year() ),
 			'a'     => __( 'A capable 1080p/1440p build (a current-gen mid-range CPU and an RTX 4060-tier GPU, 16GB of RAM, a 1TB SSD, and a decent case and PSU) lands in a moderate budget range; a build aimed at 1440p/4K with a higher-tier GPU costs meaningfully more, driven mostly by the GPU alone. Component prices move throughout the year, so treat any fixed total as a snapshot rather than a fact — use the calculator above with your own target parts list for a figure that reflects current prices.', 'computingskill' ),
 		),
 		array(

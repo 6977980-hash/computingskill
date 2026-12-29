@@ -2,6 +2,12 @@
 
 Theme versions (`themes/computingskill-live/style.css`). Earlier versions are in the git history and the project's audit notes.
 
+## 1.0.78 (29 Dec 2026) — New year wording (2026 -> 2027)
+
+- New inc/year-rollover.php: `cs_site_year()` (site timezone). "This year" wording now follows it, so it reads 2027 from 1 January with no push that day: tier list titles (Rank Math title in inc/seo-compat.php, creation titles in inc/tier-list.php), the RAM guide "2026 sweet spot" row (inc/u2-text.php), the build-cost FAQ (inc/extra-faq.php), and five database FAQ/text phrases on /how-much-ram-do-i-need/, /how-much-vram-do-i-need/ and /ram/ (`cs_year_page_text()`, priority 8, so FAQ schema matches).
+- One-time `cs_year_rollover()` on the first request of a new year: stored tier list titles (H1, schema headline) move to the new year, the 7 pages whose text changes get that day as modified date, Rank Math sitemap cache and LiteSpeed page cache are cleared (footer copyright is already `date_i18n('Y')`).
+- Kept as 2026 on purpose: real dated facts (release years, Last updated dates, Sep 2026 audit, Dec 2026 score check, GTA 6 dates, "2026 games" VRAM basis), and the titles of /best-gpu-for-ryzen-5-5600/ and /best-am4-cpu-for-gaming/ while GSC still shows "2026" searches for them (29 Dec 2026). No "this year / last year / next year" wording found on the site or in the repo.
+
 ## 1.0.77 (14 Dec 2026) — Dataset licence (GSC warning)
 
 - inc/tier-list.php: the Dataset JSON-LD on /gpu-tier-list/ and /cpu-tier-list/ (the only Dataset nodes on the site) gains `license` = /terms-of-use/ (its "Our content" section says how the scores may be reused). Fixes the GSC Dataset warning 'Missing field "license"' first seen 14 Dec 2026 on /gpu-tier-list/.

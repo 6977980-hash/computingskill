@@ -273,8 +273,13 @@ function cs_title_overrides() {
 		'ssd-vs-hdd'                => __( 'SSD vs HDD: Speed, Durability, Price & Which to Pick', 'computingskill' ),
 		// G1 (live GSC, 1 Nov 2026): page one with 0 clicks, so the title names the picks.
 		'best-gpu-for-ryzen-5-5600' => __( 'Best GPU for Ryzen 5 5600 (2026): Budget to No Bottleneck', 'computingskill' ),
-		'gpu-tier-list'             => __( 'GPU Tier List 2026: Graphics Cards Ranked for Gaming', 'computingskill' ),
-		'cpu-tier-list'             => __( 'CPU Tier List 2026: Best Gaming Processors Ranked', 'computingskill' ),
+		// New year (29 Dec 2026): the tier lists follow the site's year
+		// (inc/year-rollover.php). The Ryzen 5 5600 title above keeps 2026
+		// while GSC still shows "best gpu for ryzen 5 5600 2026" searches.
+		/* translators: %d: current year */
+		'gpu-tier-list'             => sprintf( __( 'GPU Tier List %d: Graphics Cards Ranked for Gaming', 'computingskill' ), cs_site_year() ),
+		/* translators: %d: current year */
+		'cpu-tier-list'             => sprintf( __( 'CPU Tier List %d: Best Gaming Processors Ranked', 'computingskill' ), cs_site_year() ),
 		// GTA 6 (inc/gta6-page.php): answers the search in the title.
 		'gta-6-system-requirements' => __( 'GTA 6 PC System Requirements: Not Released Yet', 'computingskill' ),
 		// Batch 2 (Dec 2026): were "{Name} - Computing Skill". Hypothesis titles
