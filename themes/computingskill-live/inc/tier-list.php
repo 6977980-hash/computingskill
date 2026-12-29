@@ -33,8 +33,10 @@ if ( ! defined( 'CS_TL_FPS_PER_POINT' ) ) {
 
 function cs_tier_pages() {
 	return array(
-		'gpu-tier-list' => __( 'GPU Tier List 2026: Every Graphics Card Ranked for Gaming', 'computingskill' ),
-		'cpu-tier-list' => __( 'CPU Tier List 2026: Gaming Processors Ranked', 'computingskill' ),
+		/* translators: %d: current year */
+		'gpu-tier-list' => sprintf( __( 'GPU Tier List %d: Every Graphics Card Ranked for Gaming', 'computingskill' ), cs_site_year() ),
+		/* translators: %d: current year */
+		'cpu-tier-list' => sprintf( __( 'CPU Tier List %d: Gaming Processors Ranked', 'computingskill' ), cs_site_year() ),
 	);
 }
 

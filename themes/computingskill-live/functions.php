@@ -63,6 +63,7 @@ require_once CS_THEME_DIR . '/inc/p3-deepen.php';
 require_once CS_THEME_DIR . '/inc/u4-nav.php';
 require_once CS_THEME_DIR . '/inc/r1-index-policy.php';
 require_once CS_THEME_DIR . '/inc/r3-ads-indexnow.php';
+require_once CS_THEME_DIR . '/inc/year-rollover.php';
 require_once CS_THEME_DIR . '/inc/fixes-loader.php';
 
 /**
